@@ -1,0 +1,3 @@
+Extract into the existing Balay root (no extra Balay folder).
+Run: node --env-file-if-exists=.env scripts/configure-demo-osrm.js
+Restart npm start. Campus and barangay coordinates are geocoded, not surveyed property locations. Verify the campus result. Keep .env.osrm-backup private and outside Git.

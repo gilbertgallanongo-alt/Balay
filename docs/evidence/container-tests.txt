@@ -1,0 +1,228 @@
+TAP version 13
+# Subtest: public-key retrieval stays disabled by default
+ok 1 - public-key retrieval stays disabled by default
+  ---
+  duration_ms: 1.112934
+  type: 'test'
+  ...
+# Subtest: local development can explicitly enable RSA key retrieval
+ok 2 - local development can explicitly enable RSA key retrieval
+  ---
+  duration_ms: 0.168273
+  type: 'test'
+  ...
+# Subtest: remote hosts and production cannot enable local key retrieval
+ok 3 - remote hosts and production cannot enable local key retrieval
+  ---
+  duration_ms: 0.393672
+  type: 'test'
+  ...
+# node:internal/modules/package_json_reader:256
+#   throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);
+#         ^
+# Error [ERR_MODULE_NOT_FOUND]: Cannot find package 'express' imported from /tmp/balayfinal/test/listings.test.js
+#     at Object.getPackageJSONURL (node:internal/modules/package_json_reader:256:9)
+#     at packageResolve (node:internal/modules/esm/resolve:768:81)
+#     at moduleResolve (node:internal/modules/esm/resolve:854:18)
+#     at defaultResolve (node:internal/modules/esm/resolve:984:11)
+#     at ModuleLoader.defaultResolve (node:internal/modules/esm/loader:780:12)
+#     at \#cachedDefaultResolve (node:internal/modules/esm/loader:704:25)
+#     at ModuleLoader.resolve (node:internal/modules/esm/loader:687:38)
+#     at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:305:38)
+#     at ModuleJob._link (node:internal/modules/esm/module_job:137:49) {
+#   code: 'ERR_MODULE_NOT_FOUND'
+# }
+# Node.js v22.16.0
+# Subtest: test/listings.test.js
+not ok 2 - test/listings.test.js
+  ---
+  duration_ms: 34.808542
+  type: 'test'
+  location: '/tmp/balayfinal/test/listings.test.js:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 1
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# Subtest: location provider responses are cached
+ok 5 - location provider responses are cached
+  ---
+  duration_ms: 1.40915
+  type: 'test'
+  ...
+# Subtest: offline, non-success and malformed providers return a service error
+ok 6 - offline, non-success and malformed providers return a service error
+  ---
+  duration_ms: 1.425053
+  type: 'test'
+  ...
+# Subtest: distance rejects missing listing coordinates before calling a provider
+ok 7 - distance rejects missing listing coordinates before calling a provider
+  ---
+  duration_ms: 0.202825
+  type: 'test'
+  ...
+# Subtest: monthly schedule preserves original day
+ok 8 - monthly schedule preserves original day
+  ---
+  duration_ms: 1.142239
+  type: 'test'
+  ...
+# Subtest: leap year and rollover
+ok 9 - leap year and rollover
+  ---
+  duration_ms: 0.149135
+  type: 'test'
+  ...
+# Subtest: Amber Student House: gallery survives location update
+ok 10 - Amber Student House: gallery survives location update
+  ---
+  duration_ms: 3.232252
+  type: 'test'
+  ...
+# Subtest: Blue Haven Boarding House: gallery survives location update
+ok 11 - Blue Haven Boarding House: gallery survives location update
+  ---
+  duration_ms: 0.309125
+  type: 'test'
+  ...
+# Subtest: Sunrise Residence: gallery survives location update
+ok 12 - Sunrise Residence: gallery survives location update
+  ---
+  duration_ms: 0.363327
+  type: 'test'
+  ...
+# Subtest: Quiet Corner Rooms: gallery survives location update
+ok 13 - Quiet Corner Rooms: gallery survives location update
+  ---
+  duration_ms: 0.235605
+  type: 'test'
+  ...
+# Subtest: Golden Nest: gallery survives location update
+ok 14 - Golden Nest: gallery survives location update
+  ---
+  duration_ms: 0.236927
+  type: 'test'
+  ...
+# Subtest: Home Base Dormitory: gallery survives location update
+ok 15 - Home Base Dormitory: gallery survives location update
+  ---
+  duration_ms: 0.22619
+  type: 'test'
+  ...
+# Subtest: uploaded cover takes precedence; unrelated property has no fallback
+ok 16 - uploaded cover takes precedence; unrelated property has no fallback
+  ---
+  duration_ms: 0.237247
+  type: 'test'
+  ...
+# Subtest: Acacia Rooms: demo cover and gallery assets exist
+ok 17 - Acacia Rooms: demo cover and gallery assets exist
+  ---
+  duration_ms: 0.24605
+  type: 'test'
+  ...
+# Subtest: Narra Residence: demo cover and gallery assets exist
+ok 18 - Narra Residence: demo cover and gallery assets exist
+  ---
+  duration_ms: 0.433292
+  type: 'test'
+  ...
+# Subtest: Maple Lodge: demo cover and gallery assets exist
+ok 19 - Maple Lodge: demo cover and gallery assets exist
+  ---
+  duration_ms: 0.602877
+  type: 'test'
+  ...
+# Subtest: Lotus Student House: demo cover and gallery assets exist
+ok 20 - Lotus Student House: demo cover and gallery assets exist
+  ---
+  duration_ms: 0.273091
+  type: 'test'
+  ...
+# Subtest: landlord navigation excludes public and student routes
+ok 21 - landlord navigation excludes public and student routes
+  ---
+  duration_ms: 1.704123
+  type: 'test'
+  ...
+# Subtest: student navigation retains catalog but excludes landlord and public landing pages
+ok 22 - student navigation retains catalog but excludes landlord and public landing pages
+  ---
+  duration_ms: 0.277267
+  type: 'test'
+  ...
+# Subtest: guest navigation retains public access
+ok 23 - guest navigation retains public access
+  ---
+  duration_ms: 0.162064
+  type: 'test'
+  ...
+# node:internal/modules/package_json_reader:256
+#   throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);
+#         ^
+# Error [ERR_MODULE_NOT_FOUND]: Cannot find package 'express' imported from /tmp/balayfinal/src/server.js
+#     at Object.getPackageJSONURL (node:internal/modules/package_json_reader:256:9)
+#     at packageResolve (node:internal/modules/esm/resolve:768:81)
+#     at moduleResolve (node:internal/modules/esm/resolve:854:18)
+#     at defaultResolve (node:internal/modules/esm/resolve:984:11)
+#     at ModuleLoader.defaultResolve (node:internal/modules/esm/loader:780:12)
+#     at \#cachedDefaultResolve (node:internal/modules/esm/loader:704:25)
+#     at ModuleLoader.resolve (node:internal/modules/esm/loader:687:38)
+#     at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:305:38)
+#     at ModuleJob._link (node:internal/modules/esm/module_job:137:49) {
+#   code: 'ERR_MODULE_NOT_FOUND'
+# }
+# Node.js v22.16.0
+# Subtest: test/server.test.js
+not ok 7 - test/server.test.js
+  ---
+  duration_ms: 41.122971
+  type: 'test'
+  location: '/tmp/balayfinal/test/server.test.js:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 1
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# Subtest: text trims values and rejects empty, oversized or non-string input
+ok 25 - text trims values and rejects empty, oversized or non-string input
+  ---
+  duration_ms: 1.538564
+  type: 'test'
+  ...
+# Subtest: numbers enforce required values and coordinate bounds
+ok 26 - numbers enforce required values and coordinate bounds
+  ---
+  duration_ms: 0.487403
+  type: 'test'
+  ...
+# Subtest: room capacity allows zero but rejects fractions and negative values
+ok 27 - room capacity allows zero but rejects fractions and negative values
+  ---
+  duration_ms: 2.012147
+  type: 'test'
+  ...
+# Subtest: money accepts positive peso amounts with at most two decimals
+ok 28 - money accepts positive peso amounts with at most two decimals
+  ---
+  duration_ms: 0.31905
+  type: 'test'
+  ...
+# Subtest: dates validate calendar days and leap years
+ok 29 - dates validate calendar days and leap years
+  ---
+  duration_ms: 0.71141
+  type: 'test'
+  ...
+1..29
+# tests 29
+# suites 0
+# pass 27
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 200.025203

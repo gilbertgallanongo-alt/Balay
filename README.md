@@ -1,0 +1,146 @@
+# Balay — Boarding House Finder and Rent Tracker
+CS-10 · ELEC 3 · Node.js. Local URL: http://localhost:3000. Live URL: pending by request.
+
+## Problem, objectives and users
+Students need a single place to compare rent, amenities and availability; landlords need to manage their own listings, inquiries and rent. Guests browse; students inquire and track bills; landlords manage owned records.
+
+## Features
+Public catalog, filters, galleries, maps and directions; registration and sign-in; owner-scoped listings and inquiries; rent and monthly schedules; sandbox checkout. See [evidence guide](docs/EVIDENCE.md) for local desktop/mobile captures.
+
+### System screenshots
+
+**Boarding house details** — property information and gallery access.
+
+![Property details](docs/screenshots/property-details-desktop.png)
+
+**Student dashboard** — rental overview and recent activity.
+
+![Student dashboard](docs/screenshots/student-dashboard-desktop.png)
+
+**Landlord dashboard** — listing and rent management overview.
+
+![Landlord dashboard](docs/screenshots/landlord-dashboard-desktop.png)
+
+**Mobile interfaces**
+
+| Student inquiries | Manage listings |
+|---|---|
+| ![Student inquiries](docs/screenshots/student-inquiries-mobile.png) | ![Manage listings](docs/screenshots/manage-listings-mobile.png) |
+
+[Full screenshot index](docs/SCREENSHOTS.md) — desktop and mobile captures of the local system.
+
+## Tech stack
+Node.js 22+, Express 5, MySQL 8, mysql2, bcryptjs, Helmet, express-rate-limit, HTML/CSS/JS, Leaflet, node:test. Render deferred.
+
+## Architecture
+[Architecture](docs/architecture.html) or /architecture locally. Guest/student/landlord → browser → Express routes → MySQL; backend → Nominatim, OSRM, Xendit.
+
+## Course topics map
+| Topic | Implementation |
+|---|---|
+| Fundamentals, functions, arrays | src/validation.js: num, money; public/app.js: cards |
+| Callbacks | src/server.js: app.listen callback; public/app.js: bind |
+| Sync vs async | src/validation.js: money; src/db.js: q |
+| Promises, async/await | src/maps.js: request; public/app.js: api; scripts/demo-counts.js |
+| Errors | src/server.js error middleware; src/payments.js webhook transaction |
+| ES modules | src/server.js imports; src/auth.js exports; CommonJS uses require/module.exports instead |
+| npm | package.json scripts and dependencies |
+| Built-ins | src/auth.js crypto; src/server.js path/url; src/seed.js fs |
+| HTTP/REST | src/listings.js CRUD; src/server.js |
+| Middleware | express.json, Helmet, identity, role, error handler |
+| Git | TEAM-GIT.md; actual contributions pending verification |
+
+## RESTful API
+Base /api. Bearer token for authenticated routes. Error shape `{ "error": "message" }`. Full request examples and assertions in [Postman collection](postman/Balay.postman_collection.json).
+
+| Method | Path | Purpose | Body | Success | Role |
+|---|---|---|---|---|---|
+| GET | /health | DB health | — | 200 {ok:true} | Any |
+| POST | /auth/register | Register | name,email,password,role | 201 message | Any |
+| POST | /auth/login | Sign in | email,password | 200 token | Any |
+| GET | /auth/me | Identity | — | 200 user/null | Any |
+| POST | /auth/logout | Sign out | — | 200 message | Signed in |
+| GET | /listings | Catalog/filter | query search,amenity,max | 200 array | Any |
+| GET | /listings/mine | Own listings | — | 200 array | Landlord |
+| GET | /listings/:id | Details | — | 200 object | Signed in (observed local test) |
+| POST | /listings | Create | name,address,price,amenities,description,available, optional location, required cover_photo (mime,label,base64 data) | 201 id | Landlord |
+| PUT | /listings/:id | Edit | listing fields, optional location (no new cover required) | 200 id | Owner |
+| DELETE | /listings/:id | Archive | — | 204 | Owner |
+| GET | /listings/geocode | Geocode | query address | 200 lat,lon | Landlord |
+| GET | /listings/:id/distance | Campus distance | — | 200 km,profile | Any |
+| GET | /listings/:id/photos | Photo list | — | 200 array | Any |
+| GET | /listings/:id/photos/:photo | Image | — | 200 binary | Any |
+| POST | /listings/:id/photos | Upload | binary JPEG/PNG/WebP | 201 id | Owner |
+| PUT | /listings/:id/photos/:photo/cover | Cover | — | 200 ok | Owner |
+| PUT | /listings/:id/photos/:photo/label | Rename | label | 200 ok | Owner |
+| DELETE | /listings/:id/photos/:photo | Delete | — | 204 | Owner |
+| GET | /inquiries | Own inquiries | — | 200 array | Signed in |
+| POST | /inquiries | Send | listing_id,message | 201 id | Student |
+| PUT | /inquiries/:id | Reply | reply | 200 message | Owner |
+| GET | /rents | Own bills | — | 200 array | Signed in |
+| POST | /rents | Assign | inquiry_id,due,amount | 201 id | Landlord |
+| GET | /rent-plans | Own schedules | — | 200 array | Signed in |
+| POST | /rent-plans | Schedule | inquiry_id,due,end_due,amount | 201 id | Landlord |
+| DELETE | /rent-plans/:id | Cancel | — | 204 | Owner |
+| GET | /payments | Own payment history | — | 200 array | Signed in |
+| POST | /payments/checkout/:id | Sandbox checkout | — | 200 url or paid | Student |
+| POST | /payments/webhook | Provider callback | invoice event | 200 received | Verified token |
+
+## External APIs
+[Nominatim](https://nominatim.org/) geocoding (keyless, contact User-Agent, throttling), [OSRM](https://project-osrm.org/) driving distance (keyless); src/maps.js uses timeout/cache. Leaflet and Google Maps directions are browser integrations. [Xendit](https://www.xendit.co/) requires test key and callback token; no real money. Nominatim and OSRM were verified locally by the team; OSRM returned 1.2613 km driving for listing 1. Demo coordinates are approximate; three listings were skipped during configuration. Xendit checkout and webhook remain pending.
+
+## Installation and run
+Node 22+, MySQL running. Preserve your private .env. `npm ci`, `npm run db:migrate` (authorized database account), `npm run seed`, `npm run demo:counts`, `npm test`, `npm start` or `npm run dev`. See START-HERE.md.
+
+## Environment variables
+| Variable | Purpose |
+|---|---|
+| PORT | HTTP port |
+| DB_HOST, DB_PORT, DB_USER, DB_PASSWORD, DB_NAME | MySQL connection |
+| CAMPUS_LAT, CAMPUS_LON | Verified campus coordinates |
+| GEOCODER_AGENT | Contact-bearing user agent |
+| XENDIT_TEST_KEY, XENDIT_CALLBACK_TOKEN | Private sandbox credentials |
+| PUBLIC_URL | Checkout return URL |
+| DB_SSL, DB_CA | Verified TLS |
+| TRUST_PROXY | Proxy setting |
+| ALLOW_DEMO_SEED | Reserved; seed remains local only |
+| DB_ALLOW_PUBLIC_KEY_RETRIEVAL | Local-only authentication compatibility |
+
+## Database and sample data
+[schema.sql](schema.sql). users → listings (landlord); users + listings → inquiries, rents, rent_plans; rents → payments; listings → listing_photos; users → sessions. Seeder targets 20 landlords, 24 students, 20 listings, 24 inquiries, 96 rent records, 24 cancelled historical plans, 24 simulated historical payments and 100 sample photos (reused illustrative assets for 14 additional demo properties) on a clean database. Sessions are transient, not seeded. Existing rows may change totals; run demo:counts. All sample names and properties fictional; no real rental offers. Fresh demo login: landlord20@example.invalid and student23@example.invalid, password DemoOnly123! (existing accounts retain passwords). Simulated payment rows are not proof of Xendit transactions.
+
+### Entity Relationship Diagram (ERD)
+
+![Balay Entity Relationship Diagram](docs/Balay_ERD.png)
+
+Created in MySQL Workbench by reverse engineering the local `cs10` database. [Editable MySQL Workbench model](docs/Balay_ERD.mwb). The schema defines `payments.rent_id` as UNIQUE (zero or one payment per rent); the exported diagram should be checked for this cardinality.
+
+### Local database counts (December 10, 2026)
+
+| Record | Count |
+|---|---:|
+| Students | 24 |
+| Landlords | 22 |
+| Listings | 22 |
+| Inquiries | 25 |
+| Rents | 96 |
+| Payments (SIMULATED) | 24 |
+| Rent plans | 25 |
+| Listing photos | 105 |
+
+Counts include test records; they do not establish active listing totals. Refresh with `npm run demo:counts`.
+
+## Testing
+`npm test` and `npm run check`; captured output in docs/test-results.txt and docs/syntax-results.txt. Postman: import only postman/Balay.postman_collection.json, select No environment, and follow postman/START_HERE.md. Latest reported unit test run: 37 passed, 0 failed. See [API verification results](docs/API-TEST-RESULTS.md) for local API testing results and remaining gaps. The Postman repair collection passed 6/6 requests and 8/8 assertions with zero failures. See [reported test run](docs/postman-repair-results.txt). The VS Code extension-specific issues and full collection run are not independently verified.
+
+## Deployment
+Deferred. No live URL or hosted DB verified. Do not commit .env or provider credentials. Render configuration retained for later.
+
+## AI Slop vs engineered
+[Compare page](docs/compare.html) or /compare. `node scripts/compare.js` compares illustrative weak rent validation and engineered validation. The reported local comparison run passed 2/5 baseline cases (40%) and 5/5 engineered cases (100%). See [comparison results](docs/comparison-test-results.txt). This is a reconstructed example, not historical evidence. Reconstructed desktop/mobile previews were captured locally; historical initial screenshots and group review remain unverified. Recapture after layout changes.
+
+## AI usage disclosure
+ChatGPT assisted with source review, UI revisions, sample data, testing assets, screenshot capture scripts and documentation. Team must review, test and explain the code independently.
+
+## Contributors
+Three proposed workstreams: catalog/maps/UI; authentication/inquiries; rent/payments/testing. Actual member names, GitHub usernames, commits and PRs must be supplied and verified by the team. No fabricated contributions.

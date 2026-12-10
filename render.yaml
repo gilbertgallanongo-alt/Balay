@@ -1,0 +1,38 @@
+services:
+  - type: web
+    name: balay
+    runtime: node
+    buildCommand: npm ci --no-audit --no-fund
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: TRUST_PROXY
+        value: '1'
+      - key: DB_HOST
+        sync: false
+      - key: DB_PORT
+        sync: false
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: DB_NAME
+        sync: false
+      - key: DB_SSL
+        sync: false
+      - key: DB_CA
+        sync: false
+      - key: CAMPUS_LAT
+        sync: false
+      - key: CAMPUS_LON
+        sync: false
+      - key: GEOCODER_AGENT
+        sync: false
+      - key: PUBLIC_URL
+        sync: false
+      - key: XENDIT_TEST_KEY
+        sync: false
+      - key: XENDIT_CALLBACK_TOKEN
+        sync: false

@@ -1,0 +1,6 @@
+Local artifact verification
+Comparison: baseline 2/5; engineered 5/5 (actual execution).
+Syntax: passed (see ../syntax-results.txt).
+Full suite attempt: 27 passed, 2 test files failed to load because dependencies were unavailable; npm ci --offline failed with ENOTCACHED. See ../test-results.txt. This does not supersede the user's previously reported 37/37 local run.
+Browser screenshot attempt: blocked by browser administrator policy for local HTTP. No screenshots captured.
+MySQL/Postman/provider verification requires the user's running environment. No deployment or database changes performed.

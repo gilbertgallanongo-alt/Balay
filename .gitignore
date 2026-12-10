@@ -1,0 +1,14 @@
+node_modules/
+.env
+.env.*
+!.env.example
+.npm-cache/
+*.log
+*.zip
+*.sql.bak
+*.pem
+*.key
+*.postman_environment.json
+playwright-report/
+test-results/
+repair-results.json

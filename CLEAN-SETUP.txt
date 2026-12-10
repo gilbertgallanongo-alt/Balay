@@ -1,0 +1,1 @@
+Extract directly into a NEW empty Balay folder. This archive contains project files at its root, not another Balay folder. Copy your existing .env privately from the old project. Run npm ci, then node --env-file-if-exists=.env src/update-demo-covers.js. Do not seed or reset the existing database. Start on port 3000. No deployment changes.

@@ -1,0 +1,18 @@
+Newman repair run — December 10, 2026
+Transcribed from team-provided terminal output (not a new execution).
+
+01 Login landlord: 200 OK
+02 Verify identity: 200 OK; Landlord assertion passed
+03 Upload photo: 201 Created
+04 Verify photo: 200 OK; Uploaded photo exists
+05 Delete uploaded test photo (107): 204 No Content
+06 Logout landlord: 200 OK
+
+Iterations: 1, failed 0
+Requests: 6, failed 0
+Test scripts: 6, failed 0
+Prerequest scripts: 1, failed 0
+Assertions: 8, failed 0
+Total duration: 1337 ms
+Average response time: 122 ms (min 8 ms, max 660 ms)
+Non-blocking Node deprecation warning: DEP0176 (fs.F_OK).

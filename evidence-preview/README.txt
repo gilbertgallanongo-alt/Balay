@@ -1,0 +1,1 @@
+Open baseline.html and engineered.html directly in Chrome or Edge. These are reconstructed local previews of the actual rent validation functions, not historical screenshots. Both start with -1. Capture each at 1440x900 and 390x844 using browser developer tools device mode. Save to docs/evidence. No server or database needed. Do not publish the baseline.
