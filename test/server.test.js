@@ -23,6 +23,20 @@ test('server serves the public shell and protects account actions', async t => {
   assert.equal((await fetch(origin + '/api/unknown')).status, 404);
   assert.equal((await fetch(origin + '/api/payments')).status, 401);
   assert.equal((await fetch(origin + '/api/payments/webhook', {method:'POST',headers:{'Content-Type':'application/json'},body:'{}'})).status,401);
+  for (const body of [
+    {},
+    { email: 'invalid', password: 'example' },
+    { email: 'student1@example.invalid', password: 123 },
+    { email: 'student1@example.invalid', password: 'é'.repeat(37) }
+  ]) {
+    const response = await fetch(origin + '/api/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+    assert.equal(response.status, 401);
+    assert.deepEqual(await response.json(), { error: 'Invalid credentials' });
+  }
   assert.match(await (await fetch(origin+'/architecture')).text(), /System architecture/i);
   assert.match(await (await fetch(origin+'/compare')).text(), /AI Slop/);
 });
