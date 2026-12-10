@@ -130,8 +130,45 @@ Created in MySQL Workbench by reverse engineering the local `cs10` database. [Ed
 
 Counts include test records; they do not establish active listing totals. Refresh with `npm run demo:counts`.
 
+
 ## Testing
-`npm test` and `npm run check`; captured output in docs/test-results.txt and docs/syntax-results.txt. Postman: import only postman/Balay.postman_collection.json, select No environment, and follow postman/START_HERE.md. Latest reported unit test run: 37 passed, 0 failed. See [API verification results](docs/API-TEST-RESULTS.md) for local API testing results and remaining gaps. The Postman repair collection passed 6/6 requests and 8/8 assertions with zero failures. See [reported test run](docs/postman-repair-results.txt). The VS Code extension-specific issues and full collection run are not independently verified.
+
+Run `npm test` and `npm run check` to verify system functionality and syntax.
+
+The latest test run recorded 47 passed tests and 0 failures.
+
+Testing evidence:
+- [Previous Test Results](docs/test-results.txt)
+- [Syntax Results](docs/syntax-results.txt)
+- [Rent Management Test Results](docs/rent-management-test-results.txt)
+- [API Verification Results](docs/API-TEST-RESULTS.md)
+
+For Postman testing, import only `postman/Balay.postman_collection.json`, select No environment, and follow `postman/START_HERE.md`.
+
+The Postman repair collection passed 6/6 requests and 8/8 assertions with zero failures. See [reported test results](docs/postman-repair-results.txt).
+
+The full Postman collection run and VS Code extension-specific issues are not independently verified.
+
+### Rent Management Improvements
+
+- Prevents rent creation for archived properties.
+- Prevents overlapping active monthly rent schedules.
+- Enforces a maximum schedule duration of 10 years.
+- Handles duplicate rent records.
+- Implements database transactions, rollback, and connection cleanup.
+- Includes 10 additional Rent Management tests.
+
+### Testing Results
+
+| Test Category | Passed | Failed |
+|---|---:|---:|
+| Existing Tests | 37 | 0 |
+| Rent Management Tests | 10 | 0 |
+| Total | 47 | 0 |
+
+**Pass Rate: 100%**
+
+The additional Rent Management tests use mocked database operations. Local API testing also confirmed schedule creation and deactivation. The actual overlapping schedule conflict response remains to be documented.
 
 ## Deployment
 Deferred. No live URL or hosted DB verified. Do not commit .env or provider credentials. Render configuration retained for later.
