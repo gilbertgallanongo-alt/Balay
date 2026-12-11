@@ -103,4 +103,20 @@ test('invalid price, capacity and incomplete coordinates cannot be saved', async
   }
 });
 
+test('search treats wildcard characters as literal text', async t => {
+  const api = await harness(t, null, async (sql, params) => {
+    assert.match(sql, /ESCAPE '!'/);
+    assert.deepEqual(params, ['%50!%!_!!%', '%50!%!_!!%', '%!_%', 99999999]);
+    return [];
+  });
+  const response = await api('?search=50%25_%21&amenity=_');
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), []);
+});
+
+test('negative price filter is rejected before querying', async t => {
+  const api = await harness(t, null, async () => assert.fail('Must not query'));
+  assert.equal((await api('?max=-1')).status, 400);
+});
+
 test.after(async () => pool.end());

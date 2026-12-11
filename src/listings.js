@@ -7,8 +7,20 @@ import {text,num,integer,money,fail} from './validation.js';
 import {geocode,distance} from './maps.js';
 export function createListings({query:q, geocodeAddress:geocode, campusDistance:distance, createWithCover=insertWithCover}) {
 const listings=express.Router();
-listings.get('/',async(req,res)=>{const s=String(req.query.search||'').slice(0,100),a=String(req.query.amenity||'').slice(0,100),max=req.query.max?money(req.query.max):99999999;
- res.json(await q('SELECT listings.*, (SELECT id FROM listing_photos WHERE listing_id=listings.id ORDER BY cover DESC,id LIMIT 1) AS cover_photo_id FROM listings WHERE archived=0 AND (name LIKE ? OR address LIKE ?) AND amenities LIKE ? AND price<=? ORDER BY id DESC LIMIT 200',[`%${s}%`,`%${s}%`,`%${a}%`,max]));});
+const likePattern = value => `%${value.replace(/[!%_]/g, c => '!' + c)}%`;
+listings.get('/', async (req, res) => {
+  const s = String(req.query.search || '').slice(0, 100);
+  const a = String(req.query.amenity || '').slice(0, 100);
+  const max = req.query.max ? money(req.query.max) : 99999999;
+  res.json(await q(`SELECT listings.*,
+    (SELECT id FROM listing_photos WHERE listing_id=listings.id
+     ORDER BY cover DESC,id LIMIT 1) AS cover_photo_id
+    FROM listings WHERE archived=0
+    AND (name LIKE ? ESCAPE '!' OR address LIKE ? ESCAPE '!')
+    AND amenities LIKE ? ESCAPE '!' AND price<=?
+    ORDER BY id DESC LIMIT 200`,
+    [likePattern(s), likePattern(s), likePattern(a), max]));
+});
 listings.get('/mine',role('landlord'),async(req,res)=>res.json(await q('SELECT listings.*, (SELECT id FROM listing_photos WHERE listing_id=listings.id ORDER BY cover DESC,id LIMIT 1) AS cover_photo_id FROM listings WHERE landlord_id=? AND archived=0',[req.user.id])));
 listings.get('/geocode',role('landlord'),async(req,res)=>res.json(await geocode(req.query.address)));
 async function get(id){const [r]=await q('SELECT listings.*, (SELECT id FROM listing_photos WHERE listing_id=listings.id ORDER BY cover DESC,id LIMIT 1) AS cover_photo_id FROM listings WHERE id=? AND archived=0',[integer(id)]);if(!r)fail('Listing not found',404);return r;}
