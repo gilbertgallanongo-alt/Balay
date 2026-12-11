@@ -85,9 +85,9 @@ export async function renderCatalog({ main, api, isCurrent, browse }) {
       return `<button type="button" data-page="${page}" ${page === currentPage ? 'aria-current="page"' : ''} aria-label="Page ${page}" ${page === currentPage ? 'disabled' : ''}>${page}</button>`;
     }).join('');
     return `<nav class="pagination" aria-label="Catalog pages">
-      <button type="button" data-page="${Math.max(1, currentPage - 1)}" aria-label="Previous page" ${currentPage === 1 ? 'disabled' : ''}>← Previous</button>
+      <button type="button" data-page="${Math.max(1, currentPage - 1)}" aria-label="Previous page" ${currentPage === 1 ? 'disabled' : ''}><span aria-hidden="true">←</span><span class="pagination-label">Previous</span></button>
       <div class="pagination-pages">${buttons}</div>
-      <button type="button" data-page="${Math.min(pageCount, currentPage + 1)}" aria-label="Next page" ${currentPage === pageCount ? 'disabled' : ''}>Next →</button>
+      <button type="button" data-page="${Math.min(pageCount, currentPage + 1)}" aria-label="Next page" ${currentPage === pageCount ? 'disabled' : ''}><span class="pagination-label">Next</span><span aria-hidden="true">→</span></button>
     </nav>`;
   }
   async function load() {
