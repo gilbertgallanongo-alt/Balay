@@ -89,3 +89,53 @@ test('incorrect checkout reference is rejected', () => {
     /reference mismatch/
   );
 });
+
+import Stripe from 'stripe';
+
+const stripe = new Stripe('sk_test_mock_only');
+const secret = 'whsec_local_mock_only';
+
+test('valid webhook signature is accepted', () => {
+  const payload = JSON.stringify(event());
+
+  const signature = stripe.webhooks.generateTestHeaderString({
+    payload,
+    secret
+  });
+
+  const verified = stripe.webhooks.constructEvent(
+    payload,
+    signature,
+    secret
+  );
+
+  assert.equal(verified.livemode, false);
+  assert.equal(verified.type, 'checkout.session.completed');
+});
+
+test('invalid webhook signature is rejected', () => {
+  assert.throws(() => {
+    stripe.webhooks.constructEvent(
+      JSON.stringify(event()),
+      'invalid_signature',
+      secret
+    );
+  });
+});
+
+test('modified webhook payload is rejected', () => {
+  const payload = JSON.stringify(event());
+
+  const signature = stripe.webhooks.generateTestHeaderString({
+    payload,
+    secret
+  });
+
+  assert.throws(() => {
+    stripe.webhooks.constructEvent(
+      JSON.stringify(event({ amount_total: 100 })),
+      signature,
+      secret
+    );
+  });
+});
