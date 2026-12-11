@@ -17,6 +17,8 @@ test('server serves the public shell and protects account actions', async t => {
   assert.match(home.headers.get('content-security-policy'), /https:\/\/unpkg.com/);
   assert.equal((await fetch(origin + '/style.css')).status, 200);
   assert.equal((await fetch(origin + '/app.js')).status, 200);
+  assert.match(await (await fetch(origin + '/payment-practice.html')).text(), /Academic simulation only/);
+  assert.equal((await fetch(origin + '/payment-practice.js')).status, 200);
   assert.equal(await (await fetch(origin + '/api/auth/me')).text(), 'null');
   assert.equal((await fetch(origin + '/api/auth/logout', { method: 'POST' })).status, 401);
   assert.equal((await fetch(origin + '/api/listings', { method: 'POST' })).status, 401);

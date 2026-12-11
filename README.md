@@ -242,3 +242,6 @@ ChatGPT assisted with source review, UI revisions, sample data, testing assets, 
 
 ## Contributors
 Three proposed workstreams: catalog/maps/UI; authentication/inquiries; rent/payments/testing. Actual member names, GitHub usernames, commits and PRs must be supplied and verified by the team. No fabricated contributions.
+
+### Deployed payment practice
+The Rent Tracker links to `/payment-practice.html`, a browser-only fictional checkout. It never sends payment requests or updates rent records. The local HTTP demo remains available via `npm run demo:payment`. Actual external Stripe checkout is not connected. Keep the database-writing simulator disabled on public deployments.

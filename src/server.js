@@ -95,7 +95,9 @@ app.use((err, req, res, next) => {
 
   res.status(status).json({
     error:
-      status >= 500
+      status === 503 && err.message === 'Payment simulator disabled'
+        ? 'Payments are unavailable. Use the fictional practice demo.'
+        : status >= 500
         ? 'Server error'
         : err.code === '23505'
           ? 'Record already exists'
