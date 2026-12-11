@@ -30,7 +30,7 @@ services:
       - key: GEOCODER_AGENT
         sync: false
       - key: PUBLIC_URL
-        sync: false
+        value: https://balay-20g1.onrender.com
       - key: XENDIT_TEST_KEY
         sync: false
       - key: XENDIT_CALLBACK_TOKEN
