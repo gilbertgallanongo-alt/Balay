@@ -1,0 +1,364 @@
+TAP version 13
+# Subtest: catalog pagination shows nine rows per page
+ok 1 - catalog pagination shows nine rows per page
+  ---
+  duration_ms: 2.145163
+  type: 'test'
+  ...
+# Subtest: catalog pagination clamps invalid pages
+ok 2 - catalog pagination clamps invalid pages
+  ---
+  duration_ms: 1.589472
+  type: 'test'
+  ...
+# Subtest: guests can browse, filter and read details and distance
+ok 3 - guests can browse, filter and read details and distance
+  ---
+  duration_ms: 67.640682
+  type: 'test'
+  ...
+# Subtest: all landlord operations reject guests before querying the database
+ok 4 - all landlord operations reject guests before querying the database
+  ---
+  duration_ms: 33.056272
+  type: 'test'
+  ...
+# Subtest: students cannot create listings
+ok 5 - students cannot create listings
+  ---
+  duration_ms: 6.653604
+  type: 'test'
+  ...
+# Subtest: landlord can only list their own records
+ok 6 - landlord can only list their own records
+  ---
+  duration_ms: 5.249121
+  type: 'test'
+  ...
+# Subtest: creating a listing binds the session owner instead of body owner
+ok 7 - creating a listing binds the session owner instead of body owner
+  ---
+  duration_ms: 10.287318
+  type: 'test'
+  ...
+# Subtest: cross-owner edits and archive are denied
+ok 8 - cross-owner edits and archive are denied
+  ---
+  duration_ms: 13.223486
+  type: 'test'
+  ...
+# Subtest: owner edits and archives use ownership constraints and retain records
+ok 9 - owner edits and archives use ownership constraints and retain records
+  ---
+  duration_ms: 7.556511
+  type: 'test'
+  ...
+# Subtest: missing listings and invalid IDs return useful client errors
+ok 10 - missing listings and invalid IDs return useful client errors
+  ---
+  duration_ms: 5.934338
+  type: 'test'
+  ...
+# Subtest: invalid price, capacity and incomplete coordinates cannot be saved
+ok 11 - invalid price, capacity and incomplete coordinates cannot be saved
+  ---
+  duration_ms: 10.20657
+  type: 'test'
+  ...
+# Subtest: search treats wildcard characters as literal text
+ok 12 - search treats wildcard characters as literal text
+  ---
+  duration_ms: 6.386139
+  type: 'test'
+  ...
+# Subtest: negative price filter is rejected before querying
+ok 13 - negative price filter is rejected before querying
+  ---
+  duration_ms: 3.814861
+  type: 'test'
+  ...
+# Subtest: location provider responses are cached
+ok 14 - location provider responses are cached
+  ---
+  duration_ms: 3.558703
+  type: 'test'
+  ...
+# Subtest: offline, non-success and malformed providers return a service error
+ok 15 - offline, non-success and malformed providers return a service error
+  ---
+  duration_ms: 0.934995
+  type: 'test'
+  ...
+# Subtest: distance rejects missing listing coordinates before calling a provider
+ok 16 - distance rejects missing listing coordinates before calling a provider
+  ---
+  duration_ms: 0.357656
+  type: 'test'
+  ...
+# Subtest: distance rejects unsupported travel profiles
+ok 17 - distance rejects unsupported travel profiles
+  ---
+  duration_ms: 0.387584
+  type: 'test'
+  ...
+# Subtest: each travel mode uses a distinct routing service and returns provider duration
+ok 18 - each travel mode uses a distinct routing service and returns provider duration
+  ---
+  duration_ms: 0.8173
+  type: 'test'
+  ...
+# Subtest: missing provider duration fails rather than inventing an ETA
+ok 19 - missing provider duration fails rather than inventing an ETA
+  ---
+  duration_ms: 0.408421
+  type: 'test'
+  ...
+# Subtest: monthly schedule preserves original day
+ok 20 - monthly schedule preserves original day
+  ---
+  duration_ms: 2.017717
+  type: 'test'
+  ...
+# Subtest: leap year and rollover
+ok 21 - leap year and rollover
+  ---
+  duration_ms: 0.303648
+  type: 'test'
+  ...
+# Subtest: sandbox success marks rent paid transactionally
+ok 22 - sandbox success marks rent paid transactionally
+  ---
+  duration_ms: 97.312627
+  type: 'test'
+  ...
+# Subtest: failed leaves rent unpaid
+ok 23 - failed leaves rent unpaid
+  ---
+  duration_ms: 18.590368
+  type: 'test'
+  ...
+# Subtest: cancelled leaves rent unpaid
+ok 24 - cancelled leaves rent unpaid
+  ---
+  duration_ms: 8.539327
+  type: 'test'
+  ...
+# Subtest: disabled simulator rejects requests
+ok 25 - disabled simulator rejects requests
+  ---
+  duration_ms: 8.557748
+  type: 'test'
+  ...
+# Subtest: landlord cannot simulate student payment
+ok 26 - landlord cannot simulate student payment
+  ---
+  duration_ms: 8.378249
+  type: 'test'
+  ...
+# Subtest: existing external payment preserved
+ok 27 - existing external payment preserved
+  ---
+  duration_ms: 8.045187
+  type: 'test'
+  ...
+# Subtest: invalid outcome rejected
+ok 28 - invalid outcome rejected
+  ---
+  duration_ms: 9.901174
+  type: 'test'
+  ...
+# Subtest: successful retry is idempotent
+ok 29 - successful retry is idempotent
+  ---
+  duration_ms: 9.148477
+  type: 'test'
+  ...
+# Subtest: Amber Student House: gallery survives location update
+ok 30 - Amber Student House: gallery survives location update
+  ---
+  duration_ms: 4.738622
+  type: 'test'
+  ...
+# Subtest: Blue Haven Boarding House: gallery survives location update
+ok 31 - Blue Haven Boarding House: gallery survives location update
+  ---
+  duration_ms: 0.475292
+  type: 'test'
+  ...
+# Subtest: Sunrise Residence: gallery survives location update
+ok 32 - Sunrise Residence: gallery survives location update
+  ---
+  duration_ms: 0.482683
+  type: 'test'
+  ...
+# Subtest: Quiet Corner Rooms: gallery survives location update
+ok 33 - Quiet Corner Rooms: gallery survives location update
+  ---
+  duration_ms: 0.278133
+  type: 'test'
+  ...
+# Subtest: Golden Nest: gallery survives location update
+ok 34 - Golden Nest: gallery survives location update
+  ---
+  duration_ms: 0.63896
+  type: 'test'
+  ...
+# Subtest: Home Base Dormitory: gallery survives location update
+ok 35 - Home Base Dormitory: gallery survives location update
+  ---
+  duration_ms: 0.34701
+  type: 'test'
+  ...
+# Subtest: uploaded cover takes precedence; unrelated property has no fallback
+ok 36 - uploaded cover takes precedence; unrelated property has no fallback
+  ---
+  duration_ms: 0.373408
+  type: 'test'
+  ...
+# Subtest: Acacia Rooms: demo cover and gallery assets exist
+ok 37 - Acacia Rooms: demo cover and gallery assets exist
+  ---
+  duration_ms: 0.549822
+  type: 'test'
+  ...
+# Subtest: Narra Residence: demo cover and gallery assets exist
+ok 38 - Narra Residence: demo cover and gallery assets exist
+  ---
+  duration_ms: 0.846025
+  type: 'test'
+  ...
+# Subtest: Maple Lodge: demo cover and gallery assets exist
+ok 39 - Maple Lodge: demo cover and gallery assets exist
+  ---
+  duration_ms: 0.620618
+  type: 'test'
+  ...
+# Subtest: Lotus Student House: demo cover and gallery assets exist
+ok 40 - Lotus Student House: demo cover and gallery assets exist
+  ---
+  duration_ms: 0.392993
+  type: 'test'
+  ...
+# Subtest: guests cannot create rent records
+ok 41 - guests cannot create rent records
+  ---
+  duration_ms: 87.679634
+  type: 'test'
+  ...
+# Subtest: students cannot create rent records
+ok 42 - students cannot create rent records
+  ---
+  duration_ms: 16.17109
+  type: 'test'
+  ...
+# Subtest: archived or inaccessible property rejects rent creation
+ok 43 - archived or inaccessible property rejects rent creation
+  ---
+  duration_ms: 12.912016
+  type: 'test'
+  ...
+# Subtest: valid rent record is created successfully
+ok 44 - valid rent record is created successfully
+  ---
+  duration_ms: 8.35353
+  type: 'test'
+  ...
+# Subtest: duplicate rent record returns conflict
+ok 45 - duplicate rent record returns conflict
+  ---
+  duration_ms: 6.612674
+  type: 'test'
+  ...
+# Subtest: invalid rent amount is rejected
+ok 46 - invalid rent amount is rejected
+  ---
+  duration_ms: 4.737875
+  type: 'test'
+  ...
+# Subtest: schedule end before start is rejected
+ok 47 - schedule end before start is rejected
+  ---
+  duration_ms: 4.675385
+  type: 'test'
+  ...
+# Subtest: schedule exceeding ten years is rejected
+ok 48 - schedule exceeding ten years is rejected
+  ---
+  duration_ms: 5.166868
+  type: 'test'
+  ...
+# Subtest: overlapping schedule is rejected and rolled back
+ok 49 - overlapping schedule is rejected and rolled back
+  ---
+  duration_ms: 12.372852
+  type: 'test'
+  ...
+# Subtest: non-overlapping schedule is saved successfully
+ok 50 - non-overlapping schedule is saved successfully
+  ---
+  duration_ms: 10.232126
+  type: 'test'
+  ...
+# Subtest: landlord navigation excludes public and student routes
+ok 51 - landlord navigation excludes public and student routes
+  ---
+  duration_ms: 1.44444
+  type: 'test'
+  ...
+# Subtest: student navigation retains catalog but excludes landlord and public landing pages
+ok 52 - student navigation retains catalog but excludes landlord and public landing pages
+  ---
+  duration_ms: 0.233745
+  type: 'test'
+  ...
+# Subtest: guest navigation retains public access
+ok 53 - guest navigation retains public access
+  ---
+  duration_ms: 0.131767
+  type: 'test'
+  ...
+# Subtest: server serves the public shell and protects account actions
+ok 54 - server serves the public shell and protects account actions
+  ---
+  duration_ms: 127.52366
+  type: 'test'
+  ...
+# Subtest: text trims values and rejects empty, oversized or non-string input
+ok 55 - text trims values and rejects empty, oversized or non-string input
+  ---
+  duration_ms: 2.09825
+  type: 'test'
+  ...
+# Subtest: numbers enforce required values and coordinate bounds
+ok 56 - numbers enforce required values and coordinate bounds
+  ---
+  duration_ms: 0.623773
+  type: 'test'
+  ...
+# Subtest: room capacity allows zero but rejects fractions and negative values
+ok 57 - room capacity allows zero but rejects fractions and negative values
+  ---
+  duration_ms: 0.397222
+  type: 'test'
+  ...
+# Subtest: money accepts positive peso amounts with at most two decimals
+ok 58 - money accepts positive peso amounts with at most two decimals
+  ---
+  duration_ms: 0.382502
+  type: 'test'
+  ...
+# Subtest: dates validate calendar days and leap years
+ok 59 - dates validate calendar days and leap years
+  ---
+  duration_ms: 1.011623
+  type: 'test'
+  ...
+1..59
+# tests 59
+# suites 0
+# pass 59
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 763.217346

@@ -1,0 +1,102 @@
+{
+  "info": {
+    "name": "Balay academic payment simulator",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "student_token",
+      "value": ""
+    },
+    {
+      "key": "rent_id",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Checkout",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{student_token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/payments/checkout/{{rent_id}}"
+      }
+    },
+    {
+      "name": "Simulate failure",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{student_token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/payments/simulate/{{rent_id}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"outcome\": \"failed\"}"
+        }
+      }
+    },
+    {
+      "name": "Simulate cancellation",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{student_token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/payments/simulate/{{rent_id}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"outcome\": \"cancelled\"}"
+        }
+      }
+    },
+    {
+      "name": "Simulate success (fictional rent only)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{student_token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/payments/simulate/{{rent_id}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"outcome\": \"success\"}"
+        }
+      }
+    }
+  ]
+}

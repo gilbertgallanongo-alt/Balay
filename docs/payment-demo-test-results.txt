@@ -1,0 +1,34 @@
+TAP version 13
+# Subtest: HTTP demo checkout and settlement
+ok 1 - HTTP demo checkout and settlement
+  ---
+  duration_ms: 58.838028
+  type: 'test'
+  ...
+# Subtest: HTTP demo failed and cancelled leave rent unpaid
+ok 2 - HTTP demo failed and cancelled leave rent unpaid
+  ---
+  duration_ms: 23.340276
+  type: 'test'
+  ...
+# Subtest: HTTP demo rejects unsigned webhook and invalid outcome
+ok 3 - HTTP demo rejects unsigned webhook and invalid outcome
+  ---
+  duration_ms: 14.215362
+  type: 'test'
+  ...
+# Subtest: HTTP demo serializes duplicate success requests
+ok 4 - HTTP demo serializes duplicate success requests
+  ---
+  duration_ms: 13.133153
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 281.37119

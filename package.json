@@ -17,14 +17,16 @@
     "db:migrate": "node --env-file-if-exists=.env scripts/migrate-db.js",
     "demo:locations": "node --env-file-if-exists=.env scripts/configure-demo-osrm.js",
     "prestart": "npm install",
-    "demo:counts": "node --env-file-if-exists=.env scripts/demo-counts.js"
+    "demo:counts": "node --env-file-if-exists=.env scripts/demo-counts.js",
+    "demo:payment": "node src/payment-demo.js"
   },
   "dependencies": {
     "bcryptjs": "^3.0.2",
     "express": "^5.1.0",
     "express-rate-limit": "^7.5.0",
     "helmet": "^8.1.0",
-    "pg": "^8.23.1"
+    "pg": "^8.23.1",
+    "stripe": "^23.3.0"
   },
   "devDependencies": {
     "playwright": "^1.65.2"
