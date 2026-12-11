@@ -15,8 +15,11 @@ auth.post('/register',async(req,res)=>{const {name,email,password,role:r}=req.bo
  const e=text(email,190).toLowerCase();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e))fail('Invalid email');
  if(typeof password!=='string'||password.length<8||Buffer.byteLength(password)>72)fail('Password must be 8 to 72 bytes');
  await q('INSERT INTO users(name,email,password,role) VALUES(?,?,?,?)',[text(name,100),e,await bcrypt.hash(password,12),r]);res.status(201).json({message:'Account created'});});
-auth.post('/login',async(req,res)=>{const [u]=await q('SELECT * FROM users WHERE email=?',[text(req.body?.email,190).toLowerCase()]);
- if(!u||typeof req.body.password!=='string'||!await bcrypt.compare(req.body.password,u.password))fail('Invalid credentials',401);
+auth.post('/login',async(req,res)=>{const {email,password}=req.body||{};
+ const normalizedEmail=typeof email==='string'?email.trim():'';
+ if(!normalizedEmail||normalizedEmail.length>190||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)||typeof password!=='string'||!password||Buffer.byteLength(password)>72)fail('Invalid credentials',401);
+ const [u]=await q('SELECT * FROM users WHERE email=?',[normalizedEmail.toLowerCase()]);
+ if(!u||!await bcrypt.compare(password,u.password))fail('Invalid credentials',401);
  const token=randomBytes(32).toString('hex');await q('INSERT INTO sessions VALUES(?,?,DATE_ADD(NOW(),INTERVAL 12 HOUR))',[hash(token),u.id]);res.json({token});});
 auth.get('/me',(req,res)=>res.json(req.user||null));
 auth.post('/logout',role(),async(req,res)=>{await q('DELETE FROM sessions WHERE token=?',[req.token]);res.json({message:'Signed out'});});
