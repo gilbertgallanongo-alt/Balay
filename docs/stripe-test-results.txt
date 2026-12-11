@@ -2,99 +2,102 @@
 > balay@0.1.0 test
 > node --test
 
-[32m✔ catalog pagination shows nine rows per page [90m(3.2497ms)[39m[39m
-[32m✔ catalog pagination clamps invalid pages [90m(0.5607ms)[39m[39m
-[32m✔ guests can browse, filter and read details and distance [90m(123.0938ms)[39m[39m
-[32m✔ all landlord operations reject guests before querying the database [90m(88.379ms)[39m[39m
-[32m✔ students cannot create listings [90m(16.2635ms)[39m[39m
-[32m✔ landlord can only list their own records [90m(14.8091ms)[39m[39m
-[32m✔ creating a listing binds the session owner instead of body owner [90m(27.245ms)[39m[39m
-[32m✔ cross-owner edits and archive are denied [90m(15.8733ms)[39m[39m
-[32m✔ owner edits and archives use ownership constraints and retain records [90m(15.3054ms)[39m[39m
-[32m✔ missing listings and invalid IDs return useful client errors [90m(11.3373ms)[39m[39m
-[32m✔ invalid price, capacity and incomplete coordinates cannot be saved [90m(34.3171ms)[39m[39m
-[32m✔ search treats wildcard characters as literal text [90m(9.5769ms)[39m[39m
-[32m✔ negative price filter is rejected before querying [90m(9.3001ms)[39m[39m
-[32m✔ location provider responses are cached [90m(3.8548ms)[39m[39m
-[32m✔ offline, non-success and malformed providers return a service error [90m(3.8574ms)[39m[39m
-[32m✔ distance rejects missing listing coordinates before calling a provider [90m(0.6682ms)[39m[39m
-[32m✔ distance rejects unsupported travel profiles [90m(0.4556ms)[39m[39m
-[32m✔ each travel mode uses a distinct routing service and returns provider duration [90m(1.5757ms)[39m[39m
-[32m✔ missing provider duration fails rather than inventing an ETA [90m(0.7044ms)[39m[39m
-[32m✔ monthly schedule preserves original day [90m(4.3831ms)[39m[39m
-[32m✔ leap year and rollover [90m(0.6268ms)[39m[39m
-[32m✔ sandbox success marks rent paid transactionally [90m(136.165ms)[39m[39m
-[32m✔ failed leaves rent unpaid [90m(26.4427ms)[39m[39m
-[32m✔ cancelled leaves rent unpaid [90m(21.8709ms)[39m[39m
-[32m✔ disabled simulator rejects requests [90m(13.3009ms)[39m[39m
-[32m✔ landlord cannot simulate student payment [90m(11.2348ms)[39m[39m
-[32m✔ existing external payment preserved [90m(11.6307ms)[39m[39m
-[32m✔ invalid outcome rejected [90m(12.5499ms)[39m[39m
-[32m✔ successful retry is idempotent [90m(13.9637ms)[39m[39m
-[32m✔ Amber Student House: gallery survives location update [90m(8.838ms)[39m[39m
-[32m✔ Blue Haven Boarding House: gallery survives location update [90m(3.2859ms)[39m[39m
-[32m✔ Sunrise Residence: gallery survives location update [90m(1.8525ms)[39m[39m
-[32m✔ Quiet Corner Rooms: gallery survives location update [90m(2.3691ms)[39m[39m
-[32m✔ Golden Nest: gallery survives location update [90m(1.8439ms)[39m[39m
-[32m✔ Home Base Dormitory: gallery survives location update [90m(2.0742ms)[39m[39m
-[32m✔ uploaded cover takes precedence; unrelated property has no fallback [90m(0.5893ms)[39m[39m
-[32m✔ Acacia Rooms: demo cover and gallery assets exist [90m(2.6708ms)[39m[39m
-[32m✔ Narra Residence: demo cover and gallery assets exist [90m(2.3053ms)[39m[39m
-[32m✔ Maple Lodge: demo cover and gallery assets exist [90m(2.4854ms)[39m[39m
-[32m✔ Lotus Student House: demo cover and gallery assets exist [90m(2.0856ms)[39m[39m
-[32m✔ guests cannot create rent records [90m(141.5595ms)[39m[39m
-[32m✔ students cannot create rent records [90m(24.8045ms)[39m[39m
-[32m✔ archived or inaccessible property rejects rent creation [90m(27.1055ms)[39m[39m
-[32m✔ valid rent record is created successfully [90m(15.6295ms)[39m[39m
-[32m✔ duplicate rent record returns conflict [90m(11.6098ms)[39m[39m
-[32m✔ invalid rent amount is rejected [90m(11.1513ms)[39m[39m
-[32m✔ schedule end before start is rejected [90m(11.5294ms)[39m[39m
-[32m✔ schedule exceeding ten years is rejected [90m(10.9568ms)[39m[39m
-[32m✔ overlapping schedule is rejected and rolled back [90m(11.3566ms)[39m[39m
-[32m✔ non-overlapping schedule is saved successfully [90m(10.3483ms)[39m[39m
-[32m✔ landlord navigation excludes public and student routes [90m(4.0193ms)[39m[39m
-[32m✔ student navigation retains catalog but excludes landlord and public landing pages [90m(1.0903ms)[39m[39m
-[32m✔ guest navigation retains public access [90m(0.3476ms)[39m[39m
-[32m✔ server serves the public shell and protects account actions [90m(282.1038ms)[39m[39m
-[32m✔ sandbox payment lookup returns matching record [90m(4.0379ms)[39m[39m
-[32m✔ missing payment record is rejected [90m(1.4323ms)[39m[39m
-[32m✔ live checkout reference is rejected before query [90m(0.657ms)[39m[39m
-[32m✔ adapter locks rent before payment [90m(1.309ms)[39m[39m
-[32m✔ adapter rejects missing rent record [90m(0.5519ms)[39m[39m
-[32m✔ checkout converts pesos to centavos [90m(2.6892ms)[39m[39m
-[32m✔ checkout rejects already paid rent [90m(1.4551ms)[39m[39m
-[32m✔ checkout rejects invalid amounts [90m(0.6985ms)[39m[39m
-[32m✔ verified payment commits transaction [90m(4.7637ms)[39m[39m
-[32m✔ duplicate payment is not settled again [90m(0.7037ms)[39m[39m
-[32m✔ database failure triggers rollback [90m(2.9271ms)[39m[39m
-[32m✔ missing payment record is rejected [90m(0.5349ms)[39m[39m
-[32m✔ unverified payment cannot be settled [90m(0.5433ms)[39m[39m
-[32m✔ valid sandbox payment is accepted [90m(1.8226ms)[39m[39m
-[32m✔ incorrect payment amount is rejected [90m(0.6573ms)[39m[39m
-[32m✔ incorrect currency is rejected [90m(0.2366ms)[39m[39m
-[32m✔ unpaid checkout is ignored [90m(0.2289ms)[39m[39m
-[32m✔ duplicate payment is detected [90m(0.2268ms)[39m[39m
-[32m✔ live payment events are rejected [90m(0.2422ms)[39m[39m
-[32m✔ incorrect checkout reference is rejected [90m(0.2576ms)[39m[39m
-[32m✔ valid webhook signature is accepted [90m(1.7469ms)[39m[39m
-[32m✔ invalid webhook signature is rejected [90m(0.461ms)[39m[39m
-[32m✔ modified webhook payload is rejected [90m(1.0018ms)[39m[39m
-[32m✔ webhook settles verified sandbox payment [90m(0.6199ms)[39m[39m
-[32m✔ webhook rejects invalid signature [90m(0.3359ms)[39m[39m
-[32m✔ webhook rejects live payment [90m(0.2361ms)[39m[39m
-[32m✔ webhook ignores unpaid checkout [90m(0.1801ms)[39m[39m
-[32m✔ webhook prevents repeated settlement of paid rent [90m(0.292ms)[39m[39m
-[32m✔ webhook rejects incorrect amount [90m(0.4122ms)[39m[39m
-[32m✔ text trims values and rejects empty, oversized or non-string input [90m(2.9728ms)[39m[39m
-[32m✔ numbers enforce required values and coordinate bounds [90m(0.8663ms)[39m[39m
-[32m✔ room capacity allows zero but rejects fractions and negative values [90m(0.6353ms)[39m[39m
-[32m✔ money accepts positive peso amounts with at most two decimals [90m(0.7999ms)[39m[39m
-[32m✔ dates validate calendar days and leap years [90m(2.9868ms)[39m[39m
-[34mℹ tests 88[39m
+[32m✔ catalog pagination shows nine rows per page [90m(3.6558ms)[39m[39m
+[32m✔ catalog pagination clamps invalid pages [90m(0.5084ms)[39m[39m
+[32m✔ guests can browse, filter and read details and distance [90m(103.1035ms)[39m[39m
+[32m✔ all landlord operations reject guests before querying the database [90m(98.9486ms)[39m[39m
+[32m✔ students cannot create listings [90m(18.9568ms)[39m[39m
+[32m✔ landlord can only list their own records [90m(18.1142ms)[39m[39m
+[32m✔ creating a listing binds the session owner instead of body owner [90m(26.6302ms)[39m[39m
+[32m✔ cross-owner edits and archive are denied [90m(25.4152ms)[39m[39m
+[32m✔ owner edits and archives use ownership constraints and retain records [90m(25.2697ms)[39m[39m
+[32m✔ missing listings and invalid IDs return useful client errors [90m(17.1315ms)[39m[39m
+[32m✔ invalid price, capacity and incomplete coordinates cannot be saved [90m(54.5472ms)[39m[39m
+[32m✔ search treats wildcard characters as literal text [90m(11.4697ms)[39m[39m
+[32m✔ negative price filter is rejected before querying [90m(9.572ms)[39m[39m
+[32m✔ location provider responses are cached [90m(4.8537ms)[39m[39m
+[32m✔ offline, non-success and malformed providers return a service error [90m(4.498ms)[39m[39m
+[32m✔ distance rejects missing listing coordinates before calling a provider [90m(0.6784ms)[39m[39m
+[32m✔ distance rejects unsupported travel profiles [90m(0.4368ms)[39m[39m
+[32m✔ each travel mode uses a distinct routing service and returns provider duration [90m(2.0558ms)[39m[39m
+[32m✔ missing provider duration fails rather than inventing an ETA [90m(0.8726ms)[39m[39m
+[32m✔ monthly schedule preserves original day [90m(4.369ms)[39m[39m
+[32m✔ leap year and rollover [90m(0.4511ms)[39m[39m
+[32m✔ sandbox success marks rent paid transactionally [90m(120.007ms)[39m[39m
+[32m✔ failed leaves rent unpaid [90m(30.1539ms)[39m[39m
+[32m✔ cancelled leaves rent unpaid [90m(29.4269ms)[39m[39m
+[32m✔ disabled simulator rejects requests [90m(18.5271ms)[39m[39m
+[32m✔ landlord cannot simulate student payment [90m(21.9224ms)[39m[39m
+[32m✔ existing external payment preserved [90m(24.3293ms)[39m[39m
+[32m✔ invalid outcome rejected [90m(15.2356ms)[39m[39m
+[32m✔ successful retry is idempotent [90m(15.2861ms)[39m[39m
+[32m✔ Amber Student House: gallery survives location update [90m(9.0749ms)[39m[39m
+[32m✔ Blue Haven Boarding House: gallery survives location update [90m(4.0696ms)[39m[39m
+[32m✔ Sunrise Residence: gallery survives location update [90m(2.5572ms)[39m[39m
+[32m✔ Quiet Corner Rooms: gallery survives location update [90m(1.8393ms)[39m[39m
+[32m✔ Golden Nest: gallery survives location update [90m(2.8443ms)[39m[39m
+[32m✔ Home Base Dormitory: gallery survives location update [90m(1.7261ms)[39m[39m
+[32m✔ uploaded cover takes precedence; unrelated property has no fallback [90m(0.4647ms)[39m[39m
+[32m✔ Acacia Rooms: demo cover and gallery assets exist [90m(1.6615ms)[39m[39m
+[32m✔ Narra Residence: demo cover and gallery assets exist [90m(3.2072ms)[39m[39m
+[32m✔ Maple Lodge: demo cover and gallery assets exist [90m(1.9575ms)[39m[39m
+[32m✔ Lotus Student House: demo cover and gallery assets exist [90m(2.1714ms)[39m[39m
+[32m✔ guests cannot create rent records [90m(126.5808ms)[39m[39m
+[32m✔ students cannot create rent records [90m(33.8462ms)[39m[39m
+[32m✔ archived or inaccessible property rejects rent creation [90m(24.4491ms)[39m[39m
+[32m✔ valid rent record is created successfully [90m(22.4479ms)[39m[39m
+[32m✔ duplicate rent record returns conflict [90m(21.7952ms)[39m[39m
+[32m✔ invalid rent amount is rejected [90m(13.7284ms)[39m[39m
+[32m✔ schedule end before start is rejected [90m(14.8837ms)[39m[39m
+[32m✔ schedule exceeding ten years is rejected [90m(17.5932ms)[39m[39m
+[32m✔ overlapping schedule is rejected and rolled back [90m(18.8047ms)[39m[39m
+[32m✔ non-overlapping schedule is saved successfully [90m(22.167ms)[39m[39m
+[32m✔ landlord navigation excludes public and student routes [90m(4.5216ms)[39m[39m
+[32m✔ student navigation retains catalog but excludes landlord and public landing pages [90m(0.7449ms)[39m[39m
+[32m✔ guest navigation retains public access [90m(0.7592ms)[39m[39m
+[32m✔ server serves the public shell and protects account actions [90m(326.4578ms)[39m[39m
+[32m✔ sandbox payment lookup returns matching record [90m(3.6589ms)[39m[39m
+[32m✔ missing payment record is rejected [90m(1.1447ms)[39m[39m
+[32m✔ live checkout reference is rejected before query [90m(0.476ms)[39m[39m
+[32m✔ adapter locks rent before payment [90m(0.9583ms)[39m[39m
+[32m✔ adapter rejects missing rent record [90m(0.4845ms)[39m[39m
+[32m✔ checkout converts pesos to centavos [90m(2.6895ms)[39m[39m
+[32m✔ checkout rejects already paid rent [90m(1.3209ms)[39m[39m
+[32m✔ checkout rejects invalid amounts [90m(0.4966ms)[39m[39m
+[32m✔ verified payment commits transaction [90m(3.7228ms)[39m[39m
+[32m✔ duplicate payment is not settled again [90m(1.6416ms)[39m[39m
+[32m✔ database failure triggers rollback [90m(1.3405ms)[39m[39m
+[32m✔ missing payment record is rejected [90m(0.4424ms)[39m[39m
+[32m✔ unverified payment cannot be settled [90m(0.3979ms)[39m[39m
+[32m✔ changed checkout session triggers rollback [90m(0.4266ms)[39m[39m
+[32m✔ changed payment amount triggers rollback [90m(0.3833ms)[39m[39m
+[32m✔ live checkout cannot enter settlement [90m(0.3377ms)[39m[39m
+[32m✔ valid sandbox payment is accepted [90m(1.7913ms)[39m[39m
+[32m✔ incorrect payment amount is rejected [90m(0.6808ms)[39m[39m
+[32m✔ incorrect currency is rejected [90m(0.2405ms)[39m[39m
+[32m✔ unpaid checkout is ignored [90m(0.2335ms)[39m[39m
+[32m✔ duplicate payment is detected [90m(0.2237ms)[39m[39m
+[32m✔ live payment events are rejected [90m(0.2523ms)[39m[39m
+[32m✔ incorrect checkout reference is rejected [90m(0.2902ms)[39m[39m
+[32m✔ valid webhook signature is accepted [90m(1.7044ms)[39m[39m
+[32m✔ invalid webhook signature is rejected [90m(0.4906ms)[39m[39m
+[32m✔ modified webhook payload is rejected [90m(0.9047ms)[39m[39m
+[32m✔ webhook settles verified sandbox payment [90m(0.6873ms)[39m[39m
+[32m✔ webhook rejects invalid signature [90m(0.3017ms)[39m[39m
+[32m✔ webhook rejects live payment [90m(0.1952ms)[39m[39m
+[32m✔ webhook ignores unpaid checkout [90m(0.205ms)[39m[39m
+[32m✔ webhook prevents repeated settlement of paid rent [90m(0.2551ms)[39m[39m
+[32m✔ webhook rejects incorrect amount [90m(0.4683ms)[39m[39m
+[32m✔ text trims values and rejects empty, oversized or non-string input [90m(3.2884ms)[39m[39m
+[32m✔ numbers enforce required values and coordinate bounds [90m(0.677ms)[39m[39m
+[32m✔ room capacity allows zero but rejects fractions and negative values [90m(0.4736ms)[39m[39m
+[32m✔ money accepts positive peso amounts with at most two decimals [90m(0.6497ms)[39m[39m
+[32m✔ dates validate calendar days and leap years [90m(2.8406ms)[39m[39m
+[34mℹ tests 91[39m
 [34mℹ suites 0[39m
-[34mℹ pass 88[39m
+[34mℹ pass 91[39m
 [34mℹ fail 0[39m
 [34mℹ cancelled 0[39m
 [34mℹ skipped 0[39m
 [34mℹ todo 0[39m
-[34mℹ duration_ms 1381.3636[39m
+[34mℹ duration_ms 1364.5307[39m

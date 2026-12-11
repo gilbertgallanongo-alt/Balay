@@ -5,7 +5,10 @@ import { createSettlementService } from '../src/stripe-settlement.js';
 const payment = {
   status: 'VERIFIED_TEST_PAYMENT',
   rentId: 1,
-  reference: 'pi_test_demo'
+  reference: 'pi_test_demo',
+  sessionId: 'cs_test_demo',
+  amountTotal: 250000,
+  currency: 'php'
 };
 
 function setup({
@@ -26,9 +29,12 @@ function setup({
       if (missing) return null;
 
       return {
-        paid_at: paid ? '2026-12-11' : null,
-        reference: 'pi_test_demo'
-      };
+  paid_at: paid ? '2026-12-11' : null,
+  reference: 'pi_test_demo',
+  invoice_id: 'cs_test_demo',
+  amount: '2500.00',
+  status: paid ? 'PAID' : 'PENDING'
+};
     },
 
     async markPaymentVerified() {
@@ -119,6 +125,50 @@ test('unverified payment cannot be settled', async () => {
   await assert.rejects(
     settle({ ...payment, status: 'UNPAID' }),
     /Unverified payment/
+  );
+
+  assert.equal(calls.length, 0);
+});
+
+test('changed checkout session triggers rollback', async () => {
+  const { settle, calls } = setup();
+
+  await assert.rejects(
+    settle({
+      ...payment,
+      sessionId: 'cs_test_wrong'
+    }),
+    /Checkout session mismatch/
+  );
+
+  assert.equal(calls.includes('rollback'), true);
+  assert.equal(calls.includes('rent'), false);
+});
+
+test('changed payment amount triggers rollback', async () => {
+  const { settle, calls } = setup();
+
+  await assert.rejects(
+    settle({
+      ...payment,
+      amountTotal: 100
+    }),
+    /Payment amount mismatch/
+  );
+
+  assert.equal(calls.includes('rollback'), true);
+  assert.equal(calls.includes('rent'), false);
+});
+
+test('live checkout cannot enter settlement', async () => {
+  const { settle, calls } = setup();
+
+  await assert.rejects(
+    settle({
+      ...payment,
+      sessionId: 'cs_live_demo'
+    }),
+    /Invalid sandbox payment details/
   );
 
   assert.equal(calls.length, 0);
