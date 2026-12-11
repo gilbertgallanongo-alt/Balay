@@ -29,11 +29,11 @@ const pool = new Pool({
 function wrapClient(client) {
  return {
   async execute(sql, params = []) {
-   const result = await client.query(sqlWithParameters(sql, params));
+    const result = await client.query(sqlWithParameters(sql, params), params);
    return [normalizeResult(result), result];
   },
   async query(sql, params = []) {
-   return (await client.query(sqlWithParameters(sql, params))).rows;
+    return (await client.query(sqlWithParameters(sql, params), params)).rows;
   },
   beginTransaction: () => client.query('BEGIN'),
   commit: () => client.query('COMMIT'),
@@ -47,6 +47,6 @@ pool.getConnection = async () => wrapClient(await pool.connect());
 export { pool };
 
 export async function q(sql, params = []) {
- const result = await pool.query(sqlWithParameters(sql, params));
+ const result = await pool.query(sqlWithParameters(sql, params), params);
  return normalizeResult(result);
 }
