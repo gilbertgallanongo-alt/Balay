@@ -1,3 +1,5 @@
+> **Student Rent Tracker:** Local practice link opens an isolated fictional rent demo; actual rent payment actions are unavailable. Do not enable the legacy database-writing simulator on shared databases. See [verification record](docs/PAYMENT-FINAL-VERIFICATION.md).
+
 > **Local HTTP payment demonstration:** Run `npm run demo:payment` and open http://127.0.0.1:3100. Fictional in-memory records only; no external provider or deployed database. See [demo guide](docs/PAYMENT-DEMO.md).
 
 > **Offline payment development checkpoint:** [Implementation and limitations](docs/STRIPE-OFFLINE-UPDATE.md). The external payment integration is not active.
@@ -89,8 +91,8 @@ Base /api. Bearer token for authenticated routes. Error shape `{ "error": "messa
 | POST | /rent-plans | Schedule | inquiry_id,due,end_due,amount | 201 id | Landlord |
 | DELETE | /rent-plans/:id | Cancel | — | 204 | Owner |
 | GET | /payments | Own payment history | — | 200 array | Signed in |
-| POST | /payments/checkout/:id | Sandbox checkout | — | 200 url or paid | Student |
-| POST | /payments/webhook | Provider callback | invoice event | 200 received | Verified token |
+| POST | /payments/checkout/:id | Sandbox checkout | — | 200 simulated rent details | Student |
+| POST | /payments/simulate/:id | Legacy database-writing simulator (isolated test DB only) | outcome | 200 simulated result | Student |
 
 ## External APIs
 [Nominatim](https://nominatim.org/) geocoding (keyless, contact User-Agent, throttling), [OSRM](https://project-osrm.org/) driving distance (keyless); src/maps.js uses timeout/cache. Leaflet and Google Maps directions are browser integrations. [Xendit](https://www.xendit.co/) requires test key and callback token; no real money. Nominatim and OSRM were verified locally by the team; OSRM returned 1.2613 km driving for listing 1. Demo coordinates are approximate; three listings were skipped during configuration. Xendit checkout and webhook remain pending.
