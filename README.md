@@ -133,6 +133,35 @@ Node 22+, PostgreSQL running. Preserve your private `.env`. Run `npm ci`, `npm r
 | landlord19@example.com | Maple Lodge |
 | landlord20@example.com | Narra Residence |
 
+### Demo student accounts
+
+| Email | Name | Assigned boarding house |
+|---|---|---|
+| student1@example.com | Andrea Mendoza | Amber Student House |
+| student2@example.com | Miguel Ramos | Blue Haven Boarding House |
+| student3@example.com | Sofia Villanueva | Sunrise Residence |
+| student@example.com | Daniel Reyes | Quiet Corner Rooms |
+| student4@example.com | Camille Flores | Amber Student House |
+| student5@example.com | Joshua Lim | Blue Haven Boarding House |
+| student6@example.com | Patricia Cruz | Sunrise Residence |
+| student7@example.com | Nathan Garcia | Quiet Corner Rooms |
+| student8@example.com | Isabel Torres | Golden Nest |
+| student9@example.com | Paolo Bautista | Home Base Dormitory |
+| student10@example.com | Lea Aquino | Acacia Rooms |
+| student11@example.com | Marco Castillo | Bamboo Residence |
+| student12@example.com | Julia Navarro | Cedar Student Lodge |
+| student13@example.com | Luis Diaz | Dahlia Rooms |
+| student14@example.com | Bea Perez | Elm Boarding House |
+| student15@example.com | Carlo Tan | Fern Residence |
+| student16@example.com | Mia Rivera | Garden View Rooms |
+| student17@example.com | Noel Lopez | Hibiscus Lodge |
+| student18@example.com | Ella Dela Cruz | Ilang-Ilang House |
+| student19@example.com | Ivan Mendoza | Jasmine Residence |
+| student20@example.com | Alyssa Santos | Kamuning Rooms |
+| student21@example.com | Gabriel Cruz | Lotus Student House |
+| student22@example.com | Rina Flores | Maple Lodge |
+| student23@example.com | Leo Garcia | Narra Residence |
+
 ### Entity Relationship Diagram (ERD)
 
 ![Balay Entity Relationship Diagram](docs/Balay_ERD.png)
