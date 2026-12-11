@@ -23,3 +23,7 @@ test('offline, non-success and malformed providers return a service error', asyn
 test('distance rejects missing listing coordinates before calling a provider', async () => {
   await assert.rejects(distance(null, null), { status: 400 });
 });
+
+test('distance rejects unsupported travel profiles', async () => {
+  await assert.rejects(distance(16, 120, 'boat'), { status: 400 });
+});

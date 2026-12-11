@@ -25,7 +25,7 @@ listings.get('/mine',role('landlord'),async(req,res)=>res.json(await q('SELECT l
 listings.get('/geocode',role('landlord'),async(req,res)=>res.json(await geocode(req.query.address)));
 async function get(id){const [r]=await q('SELECT listings.*, (SELECT id FROM listing_photos WHERE listing_id=listings.id ORDER BY cover DESC,id LIMIT 1) AS cover_photo_id FROM listings WHERE id=$1 AND archived=false',[integer(id)]);if(!r)fail('Listing not found',404);return r;}
 listings.get('/:id',async(req,res)=>res.json(await get(req.params.id)));
-listings.get('/:id/distance',async(req,res)=>{const r=await get(req.params.id);res.json(await distance(r.lat,r.lon));});
+listings.get('/:id/distance',async(req,res)=>{const r=await get(req.params.id);res.json(await distance(r.lat,r.lon,String(req.query.profile||'driving')));});
 function values(b){
  if(!b||typeof b!=='object')fail('Listing details required');
  const lat=b.lat===''||b.lat==null?null:num(b.lat,-90,90);
