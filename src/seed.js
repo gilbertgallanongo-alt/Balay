@@ -25,7 +25,7 @@ try {
   const landlords = ['Maria Santos','Antonio Ramos','Elena Cruz','Roberto Garcia','Lourdes Reyes','Ramon Flores','Celia Bautista','Jose Aquino','Rosa Castillo','Emilio Torres','Lina Navarro','Victor Reyes','Teresa Lim','Oscar Diaz','Mila Perez','Felix Tan','Ana Rivera','Ruben Lopez','Grace Dela Cruz','Mario Mendoza'];
   const owners = [];
   for (const [index, name] of landlords.entries()) {
-    const email = `landlord${index+1}@example.invalid`;
+    const email = `landlord${index+1}@example.com`;
     const [rows] = await connection.execute('SELECT id,role FROM users WHERE email=$1', [email]);
     if (rows.length && rows[0].role !== 'landlord') throw Error('Reserved landlord email has unexpected role');
     if (rows.length) owners.push(rows[0].id);
@@ -81,18 +81,18 @@ try {
   }
   // Local-only demonstration accounts and linked records; preserve existing rows.
   const students = [
-    ['Andrea Mendoza', 'student1@example.invalid', 0],
-    ['Miguel Ramos', 'student2@example.invalid', 1],
-    ['Sofia Villanueva', 'student3@example.invalid', 2],
-    ['Daniel Reyes', 'student@example.invalid', 3],
-    ['Camille Flores','student4@example.invalid',0],
-    ['Joshua Lim','student5@example.invalid',1],
-    ['Patricia Cruz','student6@example.invalid',2],
-    ['Nathan Garcia','student7@example.invalid',3]
+    ['Andrea Mendoza', 'student1@example.com', 0],
+    ['Miguel Ramos', 'student2@example.com', 1],
+    ['Sofia Villanueva', 'student3@example.com', 2],
+    ['Daniel Reyes', 'student@example.com', 3],
+    ['Camille Flores','student4@example.com',0],
+    ['Joshua Lim','student5@example.com',1],
+    ['Patricia Cruz','student6@example.com',2],
+    ['Nathan Garcia','student7@example.com',3]
   ];
   const extraStudents = ['Isabel Torres','Paolo Bautista','Lea Aquino','Marco Castillo','Julia Navarro','Luis Diaz','Bea Perez','Carlo Tan','Mia Rivera','Noel Lopez','Ella Dela Cruz','Ivan Mendoza'];
-  for (const [i,name] of extraStudents.entries()) students.push([name,`student${i+8}@example.invalid`,i+4]);
-  students.push(['Alyssa Santos','student20@example.invalid',16],['Gabriel Cruz','student21@example.invalid',17],['Rina Flores','student22@example.invalid',18],['Leo Garcia','student23@example.invalid',19]);
+  for (const [i,name] of extraStudents.entries()) students.push([name,`student${i+8}@example.com`,i+4]);
+  students.push(['Alyssa Santos','student20@example.com',16],['Gabriel Cruz','student21@example.com',17],['Rina Flores','student22@example.com',18],['Leo Garcia','student23@example.com',19]);
   let inquiryCount = 0, rentCount = 0;
   for (const [name, email, index] of students) {
     let [users] = await connection.execute('SELECT id,role FROM users WHERE email=$1', [email]);
@@ -102,7 +102,7 @@ try {
       const [created] = await connection.execute('INSERT INTO users(name,email,password,role) VALUES($1,$2,$3,$4) RETURNING id', [name,email,await bcrypt.hash('password1234',12),'student']);
       studentId = created.id;
     }
-    if (email === 'student@example.invalid') await connection.execute("UPDATE users SET name=$1 WHERE id=$2 AND name='Test Student'",[name,studentId]);
+    if (email === 'student@example.com') await connection.execute("UPDATE users SET name=$1 WHERE id=$2 AND name='Test Student'",[name,studentId]);
     const [properties] = await connection.execute('SELECT id,price FROM listings WHERE landlord_id=$1 AND name=$2 AND archived=false', [owners[index],houses[index][0]]);
     if (!properties.length) continue;
     const listing = properties[0];

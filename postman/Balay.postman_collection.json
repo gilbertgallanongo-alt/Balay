@@ -87,8 +87,8 @@
                 "exec": [
                   "const run = Date.now();",
                   "for (const k of [\"student_token\",\"landlord_token\",\"listing_id\",\"cover_photo_id\",\"photo_id\",\"inquiry_id\",\"rent_id\",\"plan_id\"]) pm.collectionVariables.unset(k);",
-                  "pm.collectionVariables.set(\"student_email\", `postman.student.${run}@example.invalid`);",
-                  "pm.collectionVariables.set(\"landlord_email\", `postman.landlord.${run}@example.invalid`);",
+                  "pm.collectionVariables.set(\"student_email\", `postman.student.${run}@example.com`);",
+                  "pm.collectionVariables.set(\"landlord_email\", `postman.landlord.${run}@example.com`);",
                   "pm.collectionVariables.set(\"demo_password\", \"LocalDemo!\" + pm.variables.replaceIn(\"{{$guid}}\"));"
                 ]
               }

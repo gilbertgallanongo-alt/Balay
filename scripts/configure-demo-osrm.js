@@ -28,7 +28,7 @@ try {
    const area=areas[i%6],p=points.get(area);
    if(!p)continue;
    const address=`${area}, Lingayen, Pangasinan, Philippines (illustrative area)`;
-   const [rows]=await conn.execute("SELECT l.id FROM listings l JOIN users u ON u.id=l.landlord_id WHERE u.email=$1 AND u.role='landlord' AND l.name=$2 AND l.address=$3 AND l.archived=false AND l.lat IS NULL AND l.lon IS NULL FOR UPDATE",Object.values({email:`landlord${i+1}@example.invalid`,name,address}));
+   const [rows]=await conn.execute("SELECT l.id FROM listings l JOIN users u ON u.id=l.landlord_id WHERE u.email=$1 AND u.role='landlord' AND l.name=$2 AND l.address=$3 AND l.archived=false AND l.lat IS NULL AND l.lon IS NULL FOR UPDATE",Object.values({email:`landlord${i+1}@example.com`,name,address}));
    if(rows.length!==1)continue;
    await conn.execute('UPDATE listings SET lat=$1,lon=$2 WHERE id=$3 AND lat IS NULL AND lon IS NULL',[p.lat,p.lon,rows[0].id]);
    first??={id:rows[0].id,...p};count++;

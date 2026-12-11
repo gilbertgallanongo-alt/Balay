@@ -8,7 +8,7 @@ try {
  c=await pool.getConnection(); await c.beginTransaction();
  for(const [j,name] of names.entries()) {
  const i=j+6;
- const [rows]=await c.execute('SELECT l.id,p.id AS photo_id,p.data FROM listings l JOIN users u ON u.id=l.landlord_id JOIN listing_photos p ON p.listing_id=l.id AND p.cover=true WHERE u.email=$1 AND l.name=$2 AND l.archived=false FOR UPDATE',[`landlord${i+1}@example.invalid`,name]);
+ const [rows]=await c.execute('SELECT l.id,p.id AS photo_id,p.data FROM listings l JOIN users u ON u.id=l.landlord_id JOIN listing_photos p ON p.listing_id=l.id AND p.cover=true WHERE u.email=$1 AND l.name=$2 AND l.archived=false FOR UPDATE',[`landlord${i+1}@example.com`,name]);
  if(rows.length!==1){console.log('Skipped',name);continue;}
  const old=await readFile(new URL(`../public/assets/properties/${keys[i%6]}.jpg`,import.meta.url));
  const data=await readFile(new URL(`../public/assets/properties/demo-${i+1}.jpg`,import.meta.url));

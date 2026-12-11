@@ -16,7 +16,7 @@ try {
  for(const [name,oldAddress,area] of areas){
   const destination=`${area}, Lingayen, Pangasinan, Philippines`;
   const url='https://www.google.com/maps/search/?'+new URLSearchParams({api:'1',query:destination});
-  const [result]=await conn.execute(`UPDATE listings l SET address=$1,google_maps_url=$2 FROM users u WHERE u.id=l.landlord_id AND u.email=$3 AND u.role='landlord' AND l.name=$4 AND l.address=$5 AND l.archived=false AND l.lat IS NULL AND l.lon IS NULL AND COALESCE(l.google_maps_url,'')='' AND COALESCE(l.google_maps_embed,'')=''`,[`${destination} (illustrative area)`,url,'landlord1@example.invalid',name,oldAddress]);
+  const [result]=await conn.execute(`UPDATE listings l SET address=$1,google_maps_url=$2 FROM users u WHERE u.id=l.landlord_id AND u.email=$3 AND u.role='landlord' AND l.name=$4 AND l.address=$5 AND l.archived=false AND l.lat IS NULL AND l.lon IS NULL AND COALESCE(l.google_maps_url,'')='' AND COALESCE(l.google_maps_embed,'')=''`,[`${destination} (illustrative area)`,url,'landlord1@example.com',name,oldAddress]);
   console.log(`${name}: ${result.affectedRows ? 'demonstration area added' : 'skipped (existing location or record not matched)'}`);
  }
  await conn.commit();

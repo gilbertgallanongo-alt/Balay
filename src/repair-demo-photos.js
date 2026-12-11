@@ -22,7 +22,7 @@ try {
   const keys = ['amber','blue','sunrise','quiet','golden','home'];
   let added = 0;
   for (const [i, [name]] of houses.entries()) {
-    const [rows] = await connection.execute(`SELECT l.id FROM listings l JOIN users u ON u.id=l.landlord_id WHERE u.email=$1 AND l.name=$2 AND l.archived=false FOR UPDATE`, [`landlord${i+1}@example.invalid`, name]);
+    const [rows] = await connection.execute(`SELECT l.id FROM listings l JOIN users u ON u.id=l.landlord_id WHERE u.email=$1 AND l.name=$2 AND l.archived=false FOR UPDATE`, [`landlord${i+1}@example.com`, name]);
     if (rows.length !== 1) { console.log(`Skipped ${name}: expected one demo listing`); continue; }
     const id = rows[0].id;
     const [[count]]=await connection.execute('SELECT COUNT(*) AS n FROM listing_photos WHERE listing_id=$1',[id]);

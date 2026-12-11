@@ -26,8 +26,8 @@ test('server serves the public shell and protects account actions', async t => {
   for (const body of [
     {},
     { email: 'invalid', password: 'example' },
-    { email: 'student1@example.invalid', password: 123 },
-    { email: 'student1@example.invalid', password: 'é'.repeat(37) }
+    { email: 'student1@example.com', password: 123 },
+    { email: 'student1@example.com', password: 'é'.repeat(37) }
   ]) {
     const response = await fetch(origin + '/api/auth/login', {
       method: 'POST',
