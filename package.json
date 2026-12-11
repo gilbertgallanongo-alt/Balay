@@ -17,7 +17,8 @@
     "db:migrate": "node --env-file-if-exists=.env scripts/migrate-db.js",
     "demo:locations": "node --env-file-if-exists=.env scripts/configure-demo-osrm.js",
     "prestart": "npm install",
-    "demo:counts": "node --env-file-if-exists=.env scripts/demo-counts.js"
+    "demo:counts": "node --env-file-if-exists=.env scripts/demo-counts.js",
+    "demo:payment": "node src/payment-demo.js"
   },
   "dependencies": {
     "bcryptjs": "^3.0.2",

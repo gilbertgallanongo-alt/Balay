@@ -1,0 +1,8 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createPaymentDemo} from '../src/payment-demo.js';
+async function run(fn){const s=createPaymentDemo();await new Promise(r=>s.listen(0,'127.0.0.1',r));try{await fn(async(path,body)=>{const r=await fetch(`http://127.0.0.1:${s.address().port}${path}`,body===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});return {status:r.status,data:await r.json()};});}finally{await new Promise(r=>s.close(r));}}
+test('HTTP demo checkout and settlement',()=>run(async call=>{assert.equal((await call('/checkout',{})).status,200);assert.equal((await call('/demo-outcome',{outcome:'success'})).data.status,'VERIFIED_TEST_PAYMENT');assert.ok((await call('/state')).data.rent.paid_at);assert.equal((await call('/checkout',{})).status,409);}));
+test('HTTP demo failed and cancelled leave rent unpaid',()=>run(async call=>{for(const outcome of ['failed','cancelled'])assert.equal((await call('/demo-outcome',{outcome})).status,200);assert.equal((await call('/state')).data.rent.paid_at,null);}));
+test('HTTP demo rejects unsigned webhook and invalid outcome',()=>run(async call=>{assert.equal((await call('/webhook',{})).status,400);assert.equal((await call('/demo-outcome',{outcome:'invalid'})).status,400);assert.equal((await call('/state')).data.rent.paid_at,null);}));
+test('HTTP demo serializes duplicate success requests',()=>run(async call=>{const results=await Promise.all([call('/demo-outcome',{outcome:'success'}),call('/demo-outcome',{outcome:'success'})]);assert.deepEqual(results.map(r=>r.data.status).sort(),['ALREADY_PAID','VERIFIED_TEST_PAYMENT']);}));
