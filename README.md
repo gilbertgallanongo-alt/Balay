@@ -1,19 +1,11 @@
-> **Student Rent Tracker:** Local practice link opens an isolated fictional rent demo; actual rent payment actions are unavailable. Do not enable the legacy database-writing simulator on shared databases. See [verification record](docs/PAYMENT-FINAL-VERIFICATION.md).
-
-> **Local HTTP payment demonstration:** Run `npm run demo:payment` and open http://127.0.0.1:3100. Fictional in-memory records only; no external provider or deployed database. See [demo guide](docs/PAYMENT-DEMO.md).
-
-> **Offline payment development checkpoint:** [Implementation and limitations](docs/STRIPE-OFFLINE-UPDATE.md). The external payment integration is not active.
-
-> **Payment update:** Optional academic simulator replaces Xendit. See [sandbox setup and limitations](docs/PAYMENT-SANDBOX.md). Older Xendit references below are historical; no external payment integration is currently provided.
-
 # Balay — Boarding House Finder and Rent Tracker
-CS-10 · ELEC 3 · Node.js. Local URL: http://localhost:3000. Live URL: pending by request.
+CS-10 · ELEC 3 · Node.js. Local URL: http://localhost:3000. Live URL: https://balay-20g1.onrender.com (Render deployment reported live; latest UI smoke test pending).
 
 ## Problem, objectives and users
 Students need a single place to compare rent, amenities and availability; landlords need to manage their own listings, inquiries and rent. Guests browse; students inquire and track bills; landlords manage owned records.
 
 ## Features
-Public catalog, filters, galleries, maps and directions; registration and sign-in; owner-scoped listings and inquiries; rent and monthly schedules; sandbox checkout. See [evidence guide](docs/EVIDENCE.md) for local desktop/mobile captures.
+Public catalog, filters, galleries, maps and directions; registration and sign-in; owner-scoped listings and inquiries; rent and monthly schedules; isolated fictional payment practice. See [evidence guide](docs/EVIDENCE.md) for historical local desktop/mobile captures; recapture changed screens.
 
 ### System screenshots
 
@@ -41,7 +33,7 @@ Public catalog, filters, galleries, maps and directions; registration and sign-i
 Node.js 22+, Express 5, PostgreSQL, pg, bcryptjs, Helmet, express-rate-limit, HTML/CSS/JS, Leaflet, node:test. Render-ready.
 
 ## Architecture
-[Architecture](docs/architecture.html) or /architecture locally. Guest/student/landlord → browser → Express routes → PostgreSQL; backend → Nominatim, OSRM, Xendit.
+[Architecture](docs/architecture.html) or /architecture locally. Guest/student/landlord → browser → Express routes → PostgreSQL; backend → Nominatim and OSRM routing services. Stripe modules are offline only.
 
 ## Course topics map
 | Topic | Implementation |
@@ -50,7 +42,7 @@ Node.js 22+, Express 5, PostgreSQL, pg, bcryptjs, Helmet, express-rate-limit, HT
 | Callbacks | src/server.js: app.listen callback; public/app.js: bind |
 | Sync vs async | src/validation.js: money; src/db.js: q |
 | Promises, async/await | src/maps.js: request; public/app.js: api; scripts/demo-counts.js |
-| Errors | src/server.js error middleware; src/payments.js webhook transaction |
+| Errors | src/server.js error middleware; src/payments.js simulator transaction; src/stripe-webhook.js offline handler |
 | ES modules | src/server.js imports; src/auth.js exports; CommonJS uses require/module.exports instead |
 | npm | package.json scripts and dependencies |
 | Built-ins | src/auth.js crypto; src/server.js path/url; src/seed.js fs |
@@ -70,12 +62,12 @@ Base /api. Bearer token for authenticated routes. Error shape `{ "error": "messa
 | POST | /auth/logout | Sign out | — | 200 message | Signed in |
 | GET | /listings | Catalog/filter | query search,amenity,max | 200 array | Any |
 | GET | /listings/mine | Own listings | — | 200 array | Landlord |
-| GET | /listings/:id | Details | — | 200 object | Signed in (observed local test) |
+| GET | /listings/:id | Details | — | 200 object | Any (guest access covered by automated tests) |
 | POST | /listings | Create | name,address,price,amenities,description,available, optional location, required cover_photo (mime,label,base64 data) | 201 id | Landlord |
 | PUT | /listings/:id | Edit | listing fields, optional location (no new cover required) | 200 id | Owner |
 | DELETE | /listings/:id | Archive | — | 204 | Owner |
 | GET | /listings/geocode | Geocode | query address | 200 lat,lon | Landlord |
-| GET | /listings/:id/distance | Campus distance | — | 200 km,profile | Any |
+| GET | /listings/:id/distance | Campus distance | query profile (driving/walking/cycling) | 200 km,durationSeconds,profile | Any |
 | GET | /listings/:id/photos | Photo list | — | 200 array | Any |
 | GET | /listings/:id/photos/:photo | Image | — | 200 binary | Any |
 | POST | /listings/:id/photos | Upload | binary JPEG/PNG/WebP | 201 id | Owner |
@@ -91,30 +83,33 @@ Base /api. Bearer token for authenticated routes. Error shape `{ "error": "messa
 | POST | /rent-plans | Schedule | inquiry_id,due,end_due,amount | 201 id | Landlord |
 | DELETE | /rent-plans/:id | Cancel | — | 204 | Owner |
 | GET | /payments | Own payment history | — | 200 array | Signed in |
-| POST | /payments/checkout/:id | Sandbox checkout | — | 200 simulated rent details | Student |
+| POST | /payments/checkout/:id | Legacy checkout (disabled on public deployment) | — | 200 simulated rent details | Student |
 | POST | /payments/simulate/:id | Legacy database-writing simulator (isolated test DB only) | outcome | 200 simulated result | Student |
 
 ## External APIs
-[Nominatim](https://nominatim.org/) geocoding (keyless, contact User-Agent, throttling), [OSRM](https://project-osrm.org/) driving distance (keyless); src/maps.js uses timeout/cache. Leaflet and Google Maps directions are browser integrations. [Xendit](https://www.xendit.co/) requires test key and callback token; no real money. Nominatim and OSRM were verified locally by the team; OSRM returned 1.2613 km driving for listing 1. Demo coordinates are approximate; three listings were skipped during configuration. Xendit checkout and webhook remain pending.
+[Nominatim](https://nominatim.org/) geocoding and [OSRM](https://project-osrm.org/) routing (driving, walking, cycling) are keyless. `src/maps.js` uses a five-second timeout, one-hour cache, geocoding throttling and provider error handling. Leaflet and Google Maps links are browser integrations. Earlier local geocoding and driving tests were reported successful; coordinates are illustrative. Current live provider calls have not been independently rechecked.
+
+Payment practice at `/payment-practice.html` is browser-only, fictional and never updates rental records. `npm run demo:payment` starts a separate loopback HTTP exercise on port 3100. Stripe checkout, signature validation and settlement modules are tested offline; no external Stripe checkout or webhook is mounted in the main server. External payment requirement remains outstanding. See [payment verification](docs/PAYMENT-FINAL-VERIFICATION.md).
 
 ## Installation and run
-Node 22+, PostgreSQL running. Preserve your private `.env`. Run `npm ci`, `npm run db:migrate`, `npm run seed`, `npm run demo:counts`, `npm test`, then `npm start` or `npm run dev`.
+Use Node.js 22+ and a separate local PostgreSQL test database. Copy `.env.example` to `.env` only if it does not exist, configure the local connection privately, then run `npm ci`, `npm run db:migrate`, `npm run seed`, `npm run demo:counts`, `npm test`, and `npm start` or `npm run dev`. Never seed or run mutating tests against the shared Render database. Do not publish credentials.
 
 ## Environment variables
 | Variable | Purpose |
 |---|---|
-| PORT | HTTP port |
+| PORT | HTTP port (default 3000) |
 | DATABASE_URL | PostgreSQL connection string |
-| CAMPUS_LAT, CAMPUS_LON | Verified campus coordinates |
+| PGSSLMODE | Managed PostgreSQL TLS setting (`require`) |
+| CAMPUS_LAT, CAMPUS_LON | Campus coordinates for routing |
 | GEOCODER_AGENT | Contact-bearing user agent |
-| XENDIT_TEST_KEY, XENDIT_CALLBACK_TOKEN | Private sandbox credentials |
-| PUBLIC_URL | Checkout return URL |
-| PGSSLMODE | Set to `require` for managed PostgreSQL TLS |
-| TRUST_PROXY | Proxy setting |
-| ALLOW_DEMO_SEED | Reserved; seed remains local only |
+| OSRM_DRIVING_URL, OSRM_WALKING_URL, OSRM_CYCLING_URL | Optional routing service overrides |
+| TRUST_PROXY | Set to 1 behind trusted proxy |
+| BALAY_PAYMENT_SANDBOX | Legacy database-writing simulator; disabled by default; keep disabled publicly |
+| NODE_ENV | Runtime environment |
+| PUBLIC_URL, ALLOW_DEMO_SEED | Retained configuration; not active payment credentials |
 
 ## Database and sample data
-[schema.sql](schema.sql). users → listings (landlord); users + listings → inquiries, rents, rent_plans; rents → payments; listings → listing_photos; users → sessions. Seeder targets 20 landlords, 24 students, 20 listings, 24 inquiries, 96 rent records, 24 cancelled historical plans, 24 simulated historical payments and 100 sample photos (reused illustrative assets for 14 additional demo properties) on a clean database. Sessions are transient, not seeded. Existing rows may change totals; run demo:counts. All sample names and properties fictional; no real rental offers. Demo password for every account: `password1234`. Simulated payment rows are not proof of Xendit transactions.
+[schema.sql](schema.sql). users → listings (landlord); users + listings → inquiries, rents, rent_plans; rents → payments; listings → listing_photos; users → sessions. Seeder targets 20 landlords, 24 students, 20 listings, 24 inquiries, 96 rent records, 24 cancelled historical plans, 24 simulated historical payments and 100 sample photos (reused illustrative assets for 14 additional demo properties) on a clean database. Sessions are transient, not seeded. Existing rows may change totals; run demo:counts. All sample names and properties fictional; no real rental offers. Demo password for every account: `password1234`. Simulated payment rows are not proof of external transactions.
 
 ### Demo landlord accounts
 
@@ -172,11 +167,11 @@ Node 22+, PostgreSQL running. Preserve your private `.env`. Run `npm ci`, `npm r
 
 ### Entity Relationship Diagram (ERD)
 
-![Balay Entity Relationship Diagram](docs/Balay_ERD.png)
+![PostgreSQL schema relationship diagram](docs/Balay_PostgreSQL_ERD.png)
 
-Created in MySQL Workbench by reverse engineering the local `cs10` database. [Editable MySQL Workbench model](docs/Balay_ERD.mwb). The schema defines `payments.rent_id` as UNIQUE (zero or one payment per rent); the exported diagram should be checked for this cardinality.
+Generated from the checked-in PostgreSQL schema (8 tables, 10 foreign keys). [Editable Graphviz source](docs/erd.dot). The older MySQL Workbench model and PNG are historical, not current PostgreSQL evidence. Hosted schema has not been independently introspected.
 
-### Local database counts (December 10, 2026)
+### Historical local database counts (December 10, 2026; before PostgreSQL migration)
 
 | Record | Count |
 |---|---:|
@@ -189,50 +184,14 @@ Created in MySQL Workbench by reverse engineering the local `cs10` database. [Ed
 | Rent plans | 25 |
 | Listing photos | 105 |
 
-Counts include test records; they do not establish active listing totals. Refresh with `npm run demo:counts`.
+Counts include test records; they do not establish active listing totals. Refresh with `npm run demo:counts` on the intended database; hosted counts remain unverified.
 
 
 ## Testing
-
-Run `npm test` and `npm run check` to verify system functionality and syntax.
-
-The latest test run recorded 47 passed tests and 0 failures.
-
-Testing evidence:
-- [Previous Test Results](docs/test-results.txt)
-- [Syntax Results](docs/syntax-results.txt)
-- [Rent Management Test Results](docs/rent-management-test-results.txt)
-- [API Verification Results](docs/API-TEST-RESULTS.md)
-
-For Postman testing, import only `postman/Balay.postman_collection.json`, select No environment, and follow `postman/START_HERE.md`.
-
-The Postman repair collection passed 6/6 requests and 8/8 assertions with zero failures. See [reported test results](docs/postman-repair-results.txt).
-
-The full Postman collection run and VS Code extension-specific issues are not independently verified.
-
-### Rent Management Improvements
-
-- Prevents rent creation for archived properties.
-- Prevents overlapping active monthly rent schedules.
-- Enforces a maximum schedule duration of 10 years.
-- Handles duplicate rent records.
-- Implements database transactions, rollback, and connection cleanup.
-- Includes 10 additional Rent Management tests.
-
-### Testing Results
-
-| Test Category | Passed | Failed |
-|---|---:|---:|
-| Existing Tests | 37 | 0 |
-| Rent Management Tests | 10 | 0 |
-| Total | 47 | 0 |
-
-**Pass Rate: 100%**
-
-The additional Rent Management tests use mocked database operations. Local API testing also confirmed schedule creation and deactivation. The actual overlapping schedule conflict response remains to be documented.
+Latest supplied local terminal output after the payment UI fix: **98 passed, 0 failed, 0 skipped**. Earlier 47-test reports are historical. Run `npm test` and `npm run check` after changes. [Prior 98-test evidence](docs/stripe-test-results.txt), [API verification](docs/API-TEST-RESULTS.md), [payment verification](docs/PAYMENT-FINAL-VERIFICATION.md). The repair collection recorded 6 requests and 8 assertions, zero failures; full collection pass is not claimed. Use [Postman instructions](postman/START_HERE.md) on an isolated database. Browser payment practice and live smoke tests remain to be verified after the UI fix.
 
 ## Deployment
-Deferred. No live URL or hosted DB verified. Do not commit .env or provider credentials. Render configuration retained for later.
+Render web service `balay`, branch `main`, managed PostgreSQL `balay-db`; [live application](https://balay-20g1.onrender.com). Render screenshot confirmed commit `6143d75` live on December 11, 2026; uploaded source is `a2eb0be`, whose deployment is not independently confirmed. Build/start/health configuration is in `render.yaml`. Keep the legacy simulator disabled and never commit `.env`. See [release review](docs/RELEASE-REVIEW.md).
 
 ## AI Slop vs engineered
 [Compare page](docs/compare.html) or /compare. `node scripts/compare.js` compares illustrative weak rent validation and engineered validation. The reported local comparison run passed 2/5 baseline cases (40%) and 5/5 engineered cases (100%). See [comparison results](docs/comparison-test-results.txt). This is a reconstructed example, not historical evidence. Reconstructed desktop/mobile previews were captured locally; historical initial screenshots and group review remain unverified. Recapture after layout changes.
@@ -241,7 +200,7 @@ Deferred. No live URL or hosted DB verified. Do not commit .env or provider cred
 ChatGPT assisted with source review, UI revisions, sample data, testing assets, screenshot capture scripts and documentation. Team must review, test and explain the code independently.
 
 ## Contributors
-Three proposed workstreams: catalog/maps/UI; authentication/inquiries; rent/payments/testing. Actual member names, GitHub usernames, commits and PRs must be supplied and verified by the team. No fabricated contributions.
+Three workstreams reported by the team: `iskidoe-gif` — property management; `mark2367` — user management; `gilbertgallanongo-alt` — rent management/payment. PR #4 payment merge was reported and terminal output confirmed commit `6143d75`. Confirm full names, individual commits and peer reviews against GitHub before submission.
 
 ### Deployed payment practice
 The Rent Tracker links to `/payment-practice.html`, a browser-only fictional checkout. It never sends payment requests or updates rent records. The local HTTP demo remains available via `npm run demo:payment`. Actual external Stripe checkout is not connected. Keep the database-writing simulator disabled on public deployments.

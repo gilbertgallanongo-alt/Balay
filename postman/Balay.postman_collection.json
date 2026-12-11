@@ -2,7 +2,7 @@
   "info": {
     "name": "Balay LOCAL - Final",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "description": "Local demo only. Run folders in order; manual external/payment folders require configuration. Creates fictional test records.",
+    "description": "Isolated local PostgreSQL demo only. Creates fictional records. External payment checkout is not active.",
     "_postman_id": "0d471714-eb63-40fc-9741-9de96b768bc2"
   },
   "item": [
@@ -2441,63 +2441,6 @@
                   "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
                 ],
                 "id": "0dadb698-3127-469e-aa88-c699d826feb1"
-              }
-            }
-          ],
-          "response": []
-        }
-      ]
-    },
-    {
-      "name": "Optional B - Xendit sandbox (before cleanup)",
-      "item": [
-        {
-          "name": "Create test checkout (requires sandbox key)",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Authorization",
-                "value": "Bearer {{student_token}}"
-              }
-            ],
-            "url": {
-              "raw": "{{base_url}}/api/payments/checkout/{{rent_id}}",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "api",
-                "payments",
-                "checkout",
-                "{{rent_id}}"
-              ]
-            },
-            "description": "Expected HTTP 200. Role: student.",
-            "auth": {
-              "type": "noauth"
-            }
-          },
-          "event": [
-            {
-              "listen": "prerequest",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "const required = [\"rent_id\", \"student_token\"];",
-                  "for (const k of required) { if (!pm.collectionVariables.get(k)) { throw new Error(\"Run preceding requests first: missing \" + k); } }"
-                ]
-              }
-            },
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
-                  "pm.test(\"Checkout URL or verified paid\",()=>{const d=pm.response.json();pm.expect(Boolean(d.url||d.paid)).to.eql(true);});"
-                ],
-                "id": "3387d690-3110-444d-baae-09460e2c2bea"
               }
             }
           ],

@@ -15,9 +15,9 @@ Results below are based on the team's reported local runs, not an independently 
 | Geocode and campus distance | Passed | Postman, reported; earlier OSRM 1.2613 km driving |
 | Landlord logout | Passed | HTTP 200; earlier PowerShell test also passed |
 | Student logout | Not separately confirmed | Recheck |
-| Xendit checkout and webhook | Pending | No sandbox credentials configured |
+| External payment checkout and webhook | Pending | No sandbox credentials configured |
 
-Not a full collection pass. Other unreported requests remain unverified. Capture actual Postman results locally; redact tokens. No real payments. Deployment deferred.
+Not a full collection pass. Other unreported requests remain unverified. Capture actual Postman results locally; redact tokens. No real payments. Historical local evidence; Render was subsequently deployed.
 
 ## Postman repair collection
 December 10, 2026: 6 requests, 8 assertions, 0 failures; duration 1337 ms; average response 122 ms. Login, identity, upload, verification, deletion and logout passed. Test photo 107 was deleted (HTTP 204). See [reported terminal results](postman-repair-results.txt). The original VS Code extension issues were bypassed, not independently retested.

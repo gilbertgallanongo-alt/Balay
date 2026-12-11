@@ -1,5 +1,5 @@
 digraph ERD {
-graph [rankdir=LR,bgcolor="white",pad=.3,nodesep=.35,ranksep=1,label="BALAY | Database relationships",labelloc=t,fontsize=22,fontname="Arial"];
+graph [rankdir=LR,bgcolor="white",pad=.3,nodesep=.35,ranksep=1,label="BALAY | PostgreSQL schema relationships",labelloc=t,fontsize=22,fontname="Arial"];
 node [shape=record,style=filled,fillcolor="#f1f7f3",color="#28634c",fontname="Arial",fontsize=11]; edge [color="#52675c",fontname="Arial",fontsize=9,dir=both,arrowtail=teetee,arrowhead=crowodot];
 users [label="{users|PK id\lname\lemail (UQ)\lpassword\lrole\l}"];
 sessions [label="{sessions|PK token\lFK user_id\lexpires\l}"];

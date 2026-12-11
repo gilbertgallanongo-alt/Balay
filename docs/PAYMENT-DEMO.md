@@ -1,6 +1,6 @@
 # Local HTTP payment demonstration
 
-Run `npm run demo:payment` from the project root and open http://127.0.0.1:3100. Click Pay Rent (demo), then choose a fictional outcome. Restart the demo to reset its in-memory records. The student Rent Tracker now links to this isolated practice page on localhost. Its database-writing payment button is unavailable. The legacy API remains for isolated test databases only; leave BALAY_PAYMENT_SANDBOX disabled on shared databases.
+Run `npm run demo:payment` from the project root and open http://127.0.0.1:3100. Click Pay Rent (demo), then choose a fictional outcome. Restart the demo to reset its in-memory records. The student Rent Tracker now links to a separate browser-only practice page at `/payment-practice.html`, not this loopback server. Its database-writing payment button is unavailable. The legacy API remains for isolated test databases only; leave BALAY_PAYMENT_SANDBOX disabled on shared databases.
 
 Import `postman/Balay-Local-Payment-Demo.postman_collection.json` and run requests in order after restarting the demo. No credentials are needed. The server binds to loopback when started by the script. Do not deploy this demo or expose it publicly.
 
