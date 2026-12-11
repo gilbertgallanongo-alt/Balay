@@ -207,3 +207,6 @@ The Rent Tracker uses the Pay Rent label and links to `/payment-practice.html`, 
 
 ### Persistent academic payment testing
 Payment checkout now uses selected rent IDs and stores simulated outcomes through the existing transactional API. Both flags `BALAY_PAYMENT_SANDBOX=1` and `BALAY_ISOLATED_TEST_DATABASE=1` plus an explicit comma-separated `BALAY_TEST_RENT_IDS` allowlist are required. Use a separate deployment and database containing only fictional records; never enable these flags on a shared or real rental database. The flags are operator assertions, not automatic database isolation. Student and landlord rent views read the saved records and payment history. No external provider is connected. Verify on the isolated database before claiming end-to-end completion.
+
+### Payment attempt history update
+See [migration and verification guide](docs/PAYMENT-ATTEMPTS.md). This supersedes earlier browser-only payment descriptions for eligible isolated test rents. `payment_attempts` is a ninth table linked to `rents`; it retains new simulated outcomes separately from the latest `payments` snapshot. `GET /api/payments/attempts` returns signed-in, role-scoped attempt history (200 array). Existing snapshots are imported without inventing historical timestamps. No external provider is connected.

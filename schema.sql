@@ -75,3 +75,22 @@ CREATE TABLE IF NOT EXISTS listing_photos (
  data BYTEA NOT NULL,
  cover BOOLEAN NOT NULL DEFAULT FALSE
 );
+
+-- Append-only academic payment attempts; existing payment snapshots are preserved.
+CREATE TABLE IF NOT EXISTS payment_attempts (
+ id BIGSERIAL PRIMARY KEY,
+ rent_id INT NOT NULL REFERENCES rents(id),
+ reference VARCHAR(100) NOT NULL UNIQUE,
+ status VARCHAR(20) NOT NULL CHECK (status IN ('SIMULATED','FAILED','CANCELLED')),
+ amount NUMERIC(10,2) NOT NULL CHECK (amount > 0),
+ created_at TIMESTAMPTZ,
+ recorded_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS payment_attempts_rent_idx ON payment_attempts(rent_id,id);
+-- Import only the surviving historical snapshot; unknown attempt dates remain NULL.
+INSERT INTO payment_attempts(rent_id,reference,status,amount,created_at)
+SELECT p.rent_id,p.external_id,p.status,r.amount,NULL
+FROM payments p JOIN rents r ON r.id=p.rent_id
+WHERE p.status IN ('SIMULATED','FAILED','CANCELLED')
+AND (p.external_id LIKE 'sandbox-%' OR p.external_id LIKE 'demo-history-%')
+ON CONFLICT (reference) DO NOTHING;

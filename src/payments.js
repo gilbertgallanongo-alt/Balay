@@ -15,6 +15,10 @@ export function createPayments({query=q,database=pool,enabled=()=>process.env.BA
   const column=req.user.role==='student'?'r.student_id':'l.landlord_id';
   res.json(await query(`SELECT p.id,p.rent_id,p.external_id,p.invoice_id,p.status,r.amount,r.paid_at,l.name FROM payments p JOIN rents r ON r.id=p.rent_id JOIN listings l ON l.id=r.listing_id WHERE ${column}=$1 ORDER BY p.id DESC`,[req.user.id]));
  });
+ router.get('/attempts',role(),async(req,res)=>{
+  const column=req.user.role==='student'?'r.student_id':'l.landlord_id';
+  res.json(await query(`SELECT a.id,a.rent_id,a.reference,a.status,a.amount,a.created_at,l.name,u.name AS student FROM payment_attempts a JOIN rents r ON r.id=a.rent_id JOIN listings l ON l.id=r.listing_id JOIN users u ON u.id=r.student_id WHERE ${column}=$1 ORDER BY a.id DESC`,[req.user.id]));
+ });
  router.post('/checkout/:id',role('student'),guard,async(req,res)=>{
   const id=integer(req.params.id);if(!allowed(id))fail('This rent is not enabled for test payments',403);
   const [r]=await query('SELECT r.id,r.amount,r.paid_at,r.due,l.name FROM rents r JOIN listings l ON l.id=r.listing_id WHERE r.id=$1 AND r.student_id=$2',[id,req.user.id]);
@@ -36,6 +40,7 @@ export function createPayments({query=q,database=pool,enabled=()=>process.env.BA
    const reference='sandbox-'+randomUUID();
    const status=outcome==='success'?'SIMULATED':outcome.toUpperCase();
    await c.execute('INSERT INTO payments(rent_id,external_id,status) VALUES($1,$2,$3) ON CONFLICT (rent_id) DO UPDATE SET external_id=EXCLUDED.external_id,status=EXCLUDED.status',[id,reference,status]);
+   await c.execute('INSERT INTO payment_attempts(rent_id,reference,status,amount,created_at) VALUES($1,$2,$3,$4,CURRENT_TIMESTAMP)',[id,reference,status,r.amount]);
    if(outcome==='success')await c.execute('UPDATE rents SET paid_at=CURRENT_TIMESTAMP WHERE id=$1',[id]);
    await c.commit();res.json({simulated:true,status,reference});
   }catch(e){await c.rollback();throw e;}finally{c.release();}
