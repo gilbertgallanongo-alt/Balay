@@ -1,3 +1,5 @@
+> **Offline payment development checkpoint:** [Implementation and limitations](docs/STRIPE-OFFLINE-UPDATE.md). The external payment integration is not active.
+
 > **Payment update:** Optional academic simulator replaces Xendit. See [sandbox setup and limitations](docs/PAYMENT-SANDBOX.md). Older Xendit references below are historical; no external payment integration is currently provided.
 
 # Balay — Boarding House Finder and Rent Tracker

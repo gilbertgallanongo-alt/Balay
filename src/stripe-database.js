@@ -39,6 +39,7 @@ export function createPaymentLookup({ query }) {
     };
   };
 }
+// Inject an isolated test database only. Never wired to the deployed pool.
 export function createSettlementAdapter({ database }) {
   return {
     async getConnection() {
@@ -49,6 +50,22 @@ export function createSettlementAdapter({ database }) {
         commit: () => c.commit(),
         rollback: () => c.rollback(),
         release: () => c.release(),
+
+        async markPaymentVerified(rentId, reference) {
+          const [result] = await c.execute(
+            "UPDATE payments SET external_id = $1, status = 'PAID' WHERE rent_id = $2 AND status = 'PENDING' AND invoice_id LIKE 'cs_test_%'",
+            [reference, rentId]
+          );
+          if (result.affectedRows !== 1) throw new Error("Payment update conflict");
+        },
+
+        async markRentPaid(rentId) {
+          const [result] = await c.execute(
+            "UPDATE rents SET paid_at = CURRENT_TIMESTAMP WHERE id = $1 AND paid_at IS NULL",
+            [rentId]
+          );
+          if (result.affectedRows !== 1) throw new Error("Rent update conflict");
+        },
 
         async lockPayment(rentId) {
           const [rent] = await c.query(

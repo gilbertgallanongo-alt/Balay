@@ -1,0 +1,124 @@
+TAP version 13
+# Subtest: sandbox payment lookup returns matching record
+ok 1 - sandbox payment lookup returns matching record
+  ---
+  duration_ms: 1.749305
+  type: 'test'
+  ...
+# Subtest: missing payment record is rejected
+ok 2 - missing payment record is rejected
+  ---
+  duration_ms: 0.61415
+  type: 'test'
+  ...
+# Subtest: live checkout reference is rejected before query
+ok 3 - live checkout reference is rejected before query
+  ---
+  duration_ms: 1.345622
+  type: 'test'
+  ...
+# Subtest: adapter locks rent before payment
+ok 4 - adapter locks rent before payment
+  ---
+  duration_ms: 0.507166
+  type: 'test'
+  ...
+# Subtest: adapter rejects missing rent record
+ok 5 - adapter rejects missing rent record
+  ---
+  duration_ms: 0.18044
+  type: 'test'
+  ...
+# Subtest: offline checkout and settlement flow, sequential retry
+ok 6 - offline checkout and settlement flow, sequential retry
+  ---
+  duration_ms: 3.219574
+  type: 'test'
+  ...
+# Subtest: offline settlement rolls back both records on rent write failure
+ok 7 - offline settlement rolls back both records on rent write failure
+  ---
+  duration_ms: 0.63556
+  type: 'test'
+  ...
+# Subtest: offline amount mismatch leaves records unchanged
+ok 8 - offline amount mismatch leaves records unchanged
+  ---
+  duration_ms: 0.264528
+  type: 'test'
+  ...
+# Subtest: checkout converts pesos to centavos
+ok 9 - checkout converts pesos to centavos
+  ---
+  duration_ms: 1.710537
+  type: 'test'
+  ...
+# Subtest: checkout rejects already paid rent
+ok 10 - checkout rejects already paid rent
+  ---
+  duration_ms: 1.589256
+  type: 'test'
+  ...
+# Subtest: checkout rejects invalid amounts
+ok 11 - checkout rejects invalid amounts
+  ---
+  duration_ms: 0.429506
+  type: 'test'
+  ...
+# Subtest: verified payment commits transaction
+ok 12 - verified payment commits transaction
+  ---
+  duration_ms: 1.760955
+  type: 'test'
+  ...
+# Subtest: duplicate payment is not settled again
+ok 13 - duplicate payment is not settled again
+  ---
+  duration_ms: 0.253163
+  type: 'test'
+  ...
+# Subtest: database failure triggers rollback
+ok 14 - database failure triggers rollback
+  ---
+  duration_ms: 0.528084
+  type: 'test'
+  ...
+# Subtest: missing payment record is rejected
+ok 15 - missing payment record is rejected
+  ---
+  duration_ms: 0.169785
+  type: 'test'
+  ...
+# Subtest: unverified payment cannot be settled
+ok 16 - unverified payment cannot be settled
+  ---
+  duration_ms: 0.217705
+  type: 'test'
+  ...
+# Subtest: changed checkout session triggers rollback
+ok 17 - changed checkout session triggers rollback
+  ---
+  duration_ms: 0.163407
+  type: 'test'
+  ...
+# Subtest: changed payment amount triggers rollback
+ok 18 - changed payment amount triggers rollback
+  ---
+  duration_ms: 0.219032
+  type: 'test'
+  ...
+# Subtest: live checkout cannot enter settlement
+ok 19 - live checkout cannot enter settlement
+  ---
+  duration_ms: 0.129426
+  type: 'test'
+  ...
+1..19
+# tests 19
+# suites 0
+# pass 19
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 148.986615
