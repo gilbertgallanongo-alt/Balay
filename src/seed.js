@@ -2,7 +2,9 @@ import bcrypt from 'bcryptjs';
 import {readFile} from 'node:fs/promises';
 import { pool } from './db.js';
 
-if (process.env.NODE_ENV === 'production') throw Error('Demo data is for local development only.');
+if (process.env.NODE_ENV === 'production' && process.env.ALLOW_DEMO_SEED !== 'true') {
+ throw Error('Set ALLOW_DEMO_SEED=true to seed a production database.');
+}
 if (!process.env.DATABASE_URL) throw Error('Configure .env first with npm run db:setup.');
 
 const houses = [
