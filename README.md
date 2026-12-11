@@ -106,7 +106,32 @@ Node 22+, PostgreSQL running. Preserve your private `.env`. Run `npm ci`, `npm r
 | ALLOW_DEMO_SEED | Reserved; seed remains local only |
 
 ## Database and sample data
-[schema.sql](schema.sql). users → listings (landlord); users + listings → inquiries, rents, rent_plans; rents → payments; listings → listing_photos; users → sessions. Seeder targets 20 landlords, 24 students, 20 listings, 24 inquiries, 96 rent records, 24 cancelled historical plans, 24 simulated historical payments and 100 sample photos (reused illustrative assets for 14 additional demo properties) on a clean database. Sessions are transient, not seeded. Existing rows may change totals; run demo:counts. All sample names and properties fictional; no real rental offers. Fresh demo login: landlord20@example.com and student23@example.com, password password1234 (existing accounts retain passwords). Simulated payment rows are not proof of Xendit transactions.
+[schema.sql](schema.sql). users → listings (landlord); users + listings → inquiries, rents, rent_plans; rents → payments; listings → listing_photos; users → sessions. Seeder targets 20 landlords, 24 students, 20 listings, 24 inquiries, 96 rent records, 24 cancelled historical plans, 24 simulated historical payments and 100 sample photos (reused illustrative assets for 14 additional demo properties) on a clean database. Sessions are transient, not seeded. Existing rows may change totals; run demo:counts. All sample names and properties fictional; no real rental offers. Demo password for every account: `password1234`. Simulated payment rows are not proof of Xendit transactions.
+
+### Demo landlord accounts
+
+| Email | Boarding house |
+|---|---|
+| landlord1@example.com | Amber Student House |
+| landlord2@example.com | Blue Haven Boarding House |
+| landlord3@example.com | Sunrise Residence |
+| landlord4@example.com | Quiet Corner Rooms |
+| landlord5@example.com | Golden Nest |
+| landlord6@example.com | Home Base Dormitory |
+| landlord7@example.com | Acacia Rooms |
+| landlord8@example.com | Bamboo Residence |
+| landlord9@example.com | Cedar Student Lodge |
+| landlord10@example.com | Dahlia Rooms |
+| landlord11@example.com | Elm Boarding House |
+| landlord12@example.com | Fern Residence |
+| landlord13@example.com | Garden View Rooms |
+| landlord14@example.com | Hibiscus Lodge |
+| landlord15@example.com | Ilang-Ilang House |
+| landlord16@example.com | Jasmine Residence |
+| landlord17@example.com | Kamuning Rooms |
+| landlord18@example.com | Lotus Student House |
+| landlord19@example.com | Maple Lodge |
+| landlord20@example.com | Narra Residence |
 
 ### Entity Relationship Diagram (ERD)
 
