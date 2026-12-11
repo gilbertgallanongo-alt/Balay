@@ -106,7 +106,7 @@ Node 22+, PostgreSQL running. Preserve your private `.env`. Run `npm ci`, `npm r
 | ALLOW_DEMO_SEED | Reserved; seed remains local only |
 
 ## Database and sample data
-[schema.sql](schema.sql). users → listings (landlord); users + listings → inquiries, rents, rent_plans; rents → payments; listings → listing_photos; users → sessions. Seeder targets 20 landlords, 24 students, 20 listings, 24 inquiries, 96 rent records, 24 cancelled historical plans, 24 simulated historical payments and 100 sample photos (reused illustrative assets for 14 additional demo properties) on a clean database. Sessions are transient, not seeded. Existing rows may change totals; run demo:counts. All sample names and properties fictional; no real rental offers. Fresh demo login: landlord20@example.invalid and student23@example.invalid, password DemoOnly123! (existing accounts retain passwords). Simulated payment rows are not proof of Xendit transactions.
+[schema.sql](schema.sql). users → listings (landlord); users + listings → inquiries, rents, rent_plans; rents → payments; listings → listing_photos; users → sessions. Seeder targets 20 landlords, 24 students, 20 listings, 24 inquiries, 96 rent records, 24 cancelled historical plans, 24 simulated historical payments and 100 sample photos (reused illustrative assets for 14 additional demo properties) on a clean database. Sessions are transient, not seeded. Existing rows may change totals; run demo:counts. All sample names and properties fictional; no real rental offers. Fresh demo login: landlord20@example.invalid and student23@example.invalid, password password1234 (existing accounts retain passwords). Simulated payment rows are not proof of Xendit transactions.
 
 ### Entity Relationship Diagram (ERD)
 

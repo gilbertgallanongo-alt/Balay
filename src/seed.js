@@ -30,7 +30,7 @@ try {
     if (rows.length && rows[0].role !== 'landlord') throw Error('Reserved landlord email has unexpected role');
     if (rows.length) owners.push(rows[0].id);
     else {
-      const [created] = await connection.execute('INSERT INTO users(name,email,password,role) VALUES($1,$2,$3,$4) RETURNING id', [name,email,await bcrypt.hash('DemoOnly123!',12),'landlord']);
+      const [created] = await connection.execute('INSERT INTO users(name,email,password,role) VALUES($1,$2,$3,$4) RETURNING id', [name,email,await bcrypt.hash('password1234',12),'landlord']);
       owners.push(created.id);
     }
   }
@@ -99,7 +99,7 @@ try {
     let studentId = users[0]?.id;
     if (users.length && users[0].role !== 'student') throw Error('Reserved student email has unexpected role');
     if (!studentId) {
-      const [created] = await connection.execute('INSERT INTO users(name,email,password,role) VALUES($1,$2,$3,$4) RETURNING id', [name,email,await bcrypt.hash('DemoOnly123!',12),'student']);
+      const [created] = await connection.execute('INSERT INTO users(name,email,password,role) VALUES($1,$2,$3,$4) RETURNING id', [name,email,await bcrypt.hash('password1234',12),'student']);
       studentId = created.id;
     }
     if (email === 'student@example.invalid') await connection.execute("UPDATE users SET name=$1 WHERE id=$2 AND name='Test Student'",[name,studentId]);
