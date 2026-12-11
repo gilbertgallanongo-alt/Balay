@@ -139,3 +139,126 @@ test('modified webhook payload is rejected', () => {
     );
   });
 });
+import { createWebhookHandler } from '../src/stripe-webhook.js';
+
+async function runWebhook({
+  incoming = event(),
+  invalidSignature = false,
+  currentRent = rent
+} = {}) {
+  const output = {
+    status: 200,
+    settlements: 0,
+    lookups: 0
+  };
+
+  const handler = createWebhookHandler({
+    verifyEvent: () => {
+      if (invalidSignature) {
+        throw new Error('Invalid signature');
+      }
+      return incoming;
+    },
+
+    findPayment: async () => {
+      output.lookups++;
+      return {
+        rent: currentRent,
+        payment
+      };
+    },
+
+    settlePayment: async () => {
+      output.settlements++;
+    }
+  });
+
+  const req = {
+    body: Buffer.from(JSON.stringify(incoming)),
+    headers: {
+      'stripe-signature': 'mock_signature'
+    }
+  };
+
+  const res = {
+    status(code) {
+      output.status = code;
+      return this;
+    },
+
+    json(body) {
+      output.body = body;
+      return this;
+    }
+  };
+
+  await handler(req, res, error => {
+    output.error = error;
+  });
+
+  return output;
+}
+
+test('webhook settles verified sandbox payment', async () => {
+  const result = await runWebhook();
+
+  assert.equal(result.status, 200);
+  assert.equal(result.settlements, 1);
+  assert.equal(result.body.status, 'VERIFIED_TEST_PAYMENT');
+});
+
+test('webhook rejects invalid signature', async () => {
+  const result = await runWebhook({
+    invalidSignature: true
+  });
+
+  assert.equal(result.status, 400);
+  assert.equal(result.settlements, 0);
+  assert.equal(result.lookups, 0);
+});
+
+test('webhook rejects live payment', async () => {
+  const result = await runWebhook({
+    incoming: {
+      ...event(),
+      livemode: true
+    }
+  });
+
+  assert.equal(result.status, 400);
+  assert.equal(result.settlements, 0);
+});
+
+test('webhook ignores unpaid checkout', async () => {
+  const result = await runWebhook({
+    incoming: event({
+      payment_status: 'unpaid'
+    })
+  });
+
+  assert.equal(result.status, 200);
+  assert.equal(result.settlements, 0);
+});
+
+test('webhook prevents repeated settlement of paid rent', async () => {
+  const result = await runWebhook({
+    currentRent: {
+      ...rent,
+      paid_at: '2026-12-11'
+    }
+  });
+
+  assert.equal(result.settlements, 0);
+  assert.equal(result.body.status, 'ALREADY_PAID');
+});
+
+test('webhook rejects incorrect amount', async () => {
+  const result = await runWebhook({
+    incoming: event({
+      amount_total: 100
+    })
+  });
+
+  assert.equal(result.settlements, 0);
+  assert.match(result.error.message, /amount mismatch/);
+});

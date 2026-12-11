@@ -54,5 +54,64 @@ export function validatePaymentEvent(event, rent, payment) {
     status: 'VERIFIED_TEST_PAYMENT',
     rentId: rent.id,
     reference: session.payment_intent
+
+  };
+}
+export function createWebhookHandler({
+  verifyEvent,
+  findPayment,
+  settlePayment
+}) {
+  return async function webhook(req, res, next) {
+    let event;
+
+    try {
+      event = verifyEvent(
+        req.body,
+        req.headers['stripe-signature']
+      );
+    } catch {
+      return res.status(400).json({
+        error: 'Invalid webhook signature'
+      });
+    }
+
+    if (event.livemode !== false) {
+      return res.status(400).json({
+        error: 'Live payments are not allowed'
+      });
+    }
+
+    if (event.type !== 'checkout.session.completed') {
+      return res.json({ received: true });
+    }
+
+    try {
+      const session = event.data.object;
+
+      if (session.payment_status !== 'paid') {
+        return res.json({ received: true });
+      }
+
+      const { rent, payment } =
+        await findPayment(session.id);
+
+      const result = validatePaymentEvent(
+        event,
+        rent,
+        payment
+      );
+
+      if (result.status === 'VERIFIED_TEST_PAYMENT') {
+        await settlePayment(result);
+      }
+
+      return res.json({
+        received: true,
+        status: result.status
+      });
+    } catch (error) {
+      next(error);
+    }
   };
 }
