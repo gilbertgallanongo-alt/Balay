@@ -356,15 +356,43 @@ main .dash-columns > :is(.dash-overview,.dash-panel) { align-self: stretch; heig
     align-items: stretch;
   }
 
+  /* Property details card alignment */
+@media (min-width: 901px) {
+  .property-detail-layout {
+    align-items: stretch;
+  }
+
   .property-detail-layout > div:first-child,
   .property-detail-layout > .detail-sidebar {
     display: flex;
     flex-direction: column;
+    align-self: stretch;
     min-width: 0;
+    height: auto;
   }
 
   .property-detail-layout .detail-about,
   .property-detail-layout .detail-location {
-    flex: 1;
+    flex: 1 0 auto;
+    margin-bottom: 0;
+    box-sizing: border-box;
+  }
+
+  .property-detail-layout .detail-contact {
+    flex-shrink: 0;
   }
 }
+
+.property-detail-layout #distanceResult {
+  margin-bottom: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 900px) {
+  .property-detail-layout > div:first-child,
+  .property-detail-layout > .detail-sidebar {
+    height: auto;
+    min-width: 0;
+  }
+}
+ }
