@@ -2,8 +2,7 @@ import {readFile} from 'node:fs/promises';
 import { pool } from './db.js';
 
 if (process.env.NODE_ENV === 'production') throw Error('Demo data is for local development only.');
-if (!['localhost','127.0.0.1','::1'].includes(process.env.DB_HOST)) throw Error('Use a local demo database only.');
-if (!process.env.DB_NAME) throw Error('Configure .env first with npm run db:setup.');
+if (!process.env.DATABASE_URL) throw Error('Configure .env first with npm run db:setup.');
 
 const houses = [
   ['Amber Student House', 'University Road, Campus District', 2500, 'Wi-Fi, Water, Study area', 3],
@@ -23,19 +22,19 @@ try {
   const keys = ['amber','blue','sunrise','quiet','golden','home'];
   let added = 0;
   for (const [i, [name]] of houses.entries()) {
-    const [rows] = await connection.execute(`SELECT l.id FROM listings l JOIN users u ON u.id=l.landlord_id WHERE u.email=? AND l.name=? AND l.archived=0 FOR UPDATE`, [`landlord${i+1}@example.invalid`, name]);
+    const [rows] = await connection.execute(`SELECT l.id FROM listings l JOIN users u ON u.id=l.landlord_id WHERE u.email=$1 AND l.name=$2 AND l.archived=false FOR UPDATE`, [`landlord${i+1}@example.invalid`, name]);
     if (rows.length !== 1) { console.log(`Skipped ${name}: expected one demo listing`); continue; }
     const id = rows[0].id;
-    const [[count]] = await connection.execute('SELECT COUNT(*) AS n FROM listing_photos WHERE listing_id=?',[id]);
-    if (Number(count.n)) {const [[cover]]=await connection.execute('SELECT COUNT(*) AS n FROM listing_photos WHERE listing_id=? AND cover=1',[id]);if(!Number(cover.n))await connection.execute('UPDATE listing_photos SET cover=1 WHERE listing_id=? ORDER BY id LIMIT 1',[id]);continue;}
+    const [[count]]=await connection.execute('SELECT COUNT(*) AS n FROM listing_photos WHERE listing_id=$1',[id]);
+    if (Number(count.n)) {const [[cover]]=await connection.execute('SELECT COUNT(*) AS n FROM listing_photos WHERE listing_id=$1 AND cover=true',[id]);if(!Number(cover.n))await connection.execute('UPDATE listing_photos SET cover=true WHERE listing_id=$1 AND id=(SELECT MIN(id) FROM listing_photos WHERE listing_id=$1)',[id]);continue;}
     const key = keys[i % keys.length];
     for (const [suffix,label] of [['','Exterior'],['-bedroom','Bedroom'],['-bathroom','Bathroom'],['-kitchen','Kitchen'],['-common','Common area']]) {
       const data = await readFile(new URL(`../public/assets/properties/${!suffix && i>=6 && i<14 ? `demo-${i+1}` : `${key}${suffix}`}.jpg`,import.meta.url));
-      await connection.execute('INSERT INTO listing_photos(listing_id,label,mime,data,cover) VALUES(?,?,?,?,?)',[id,i<6?label:`Sample ${label}`,'image/jpeg',data,suffix==='']);
+      await connection.execute('INSERT INTO listing_photos(listing_id,label,mime,data,cover) VALUES($1,$2,$3,$4,$5)',[id,i<6?label:`Sample ${label}`,'image/jpeg',data,suffix==='']);
       added++;
     }
     console.log(`Restored ${name}`);
-    if (i>=6) await connection.execute("UPDATE listings SET description=CONCAT(COALESCE(description,''), ' Photos are illustrative and reused from demo assets, not actual property photos.') WHERE id=? AND COALESCE(description,'') NOT LIKE '%Photos are illustrative%'",[id]);
+    if (i>=6) await connection.execute("UPDATE listings SET description=COALESCE(description,'') || ' Photos are illustrative and reused from demo assets, not actual property photos.' WHERE id=$1 AND COALESCE(description,'') NOT LIKE '%Photos are illustrative%'",[id]);
   }
   await connection.commit();
   console.log(`Added ${added} demo photos. Existing galleries preserved.`);

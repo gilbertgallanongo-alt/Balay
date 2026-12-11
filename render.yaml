@@ -1,8 +1,15 @@
+databases:
+  - name: balay-db
+    databaseName: balay
+    user: balay
+    plan: free
+
 services:
   - type: web
     name: balay
     runtime: node
     buildCommand: npm ci --no-audit --no-fund
+    preDeployCommand: npm run db:migrate
     startCommand: npm start
     healthCheckPath: /api/health
     envVars:
@@ -10,20 +17,12 @@ services:
         value: production
       - key: TRUST_PROXY
         value: '1'
-      - key: DB_HOST
-        sync: false
-      - key: DB_PORT
-        sync: false
-      - key: DB_USER
-        sync: false
-      - key: DB_PASSWORD
-        sync: false
-      - key: DB_NAME
-        sync: false
-      - key: DB_SSL
-        sync: false
-      - key: DB_CA
-        sync: false
+      - key: DATABASE_URL
+        fromDatabase:
+          name: balay-db
+          property: connectionString
+      - key: PGSSLMODE
+        value: require
       - key: CAMPUS_LAT
         sync: false
       - key: CAMPUS_LON

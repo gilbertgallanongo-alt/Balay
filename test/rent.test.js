@@ -76,7 +76,7 @@ function mockDatabase(overlap = false) {
 
     execute: async (sql, params) => {
       if (sql.includes('FROM inquiries')) {
-        assert.match(sql, /l\.archived\s*=\s*0/);
+        assert.match(sql, /l\.archived\s*=\s*false/);
         assert.match(sql, /FOR UPDATE/);
         assert.deepEqual(params, [1, 10]);
 
@@ -87,9 +87,9 @@ function mockDatabase(overlap = false) {
       }
 
       if (sql.includes('FROM rent_plans')) {
-        assert.match(sql, /active\s*=\s*1/);
-        assert.match(sql, /start_due\s*<=\s*\?/);
-        assert.match(sql, /end_due\s*>=\s*\?/);
+        assert.match(sql, /active\s*=\s*true/);
+        assert.match(sql, /start_due\s*<=\s*\$3/);
+        assert.match(sql, /end_due\s*>=\s*\$4/);
 
         assert.deepEqual(params, [
           7, 20, input.end_due, input.due
@@ -105,7 +105,7 @@ function mockDatabase(overlap = false) {
           7, 20, input.due, input.end_due, '2500.00'
         ]);
 
-        return [{ insertId: 12 }];
+        return [{ id: 12 }];
       }
 
       assert.fail('Unexpected SQL');
@@ -152,7 +152,7 @@ test('students cannot create rent records', async t => {
 test('archived or inaccessible property rejects rent creation', async t => {
   const api = await harness(t, landlord, {
     query: async (sql, params) => {
-      assert.match(sql, /l\.archived\s*=\s*0/);
+      assert.match(sql, /l\.archived\s*=\s*false/);
 
       assert.deepEqual(params, [
         input.due, '2500.00', 1, 10
@@ -187,7 +187,7 @@ test('duplicate rent record returns conflict', async t => {
   const api = await harness(t, landlord, {
     query: async () => {
       throw Object.assign(new Error('Duplicate'), {
-        code: 'ER_DUP_ENTRY'
+        code: '23505'
       });
     }
   });

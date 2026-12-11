@@ -1,10 +1,52 @@
-if(!process.env.DB_NAME){try{process.loadEnvFile();}catch{}}
-import mysql from 'mysql2/promise';
-import {localDatabaseSecurity} from './db-security.js';
-export const pool = mysql.createPool({host:process.env.DB_HOST,
- port:Number(process.env.DB_PORT||3306),user:process.env.DB_USER,
- password:process.env.DB_PASSWORD,database:process.env.DB_NAME,
- connectionLimit:10,dateStrings:true,...localDatabaseSecurity(),ssl:process.env.DB_SSL==='true'?{rejectUnauthorized:true,...(process.env.DB_CA?{ca:process.env.DB_CA.replace(/\\n/g,'\n')}: {})}:undefined});
-export async function q(sql, params=[]) {
- const [rows]=await pool.execute(sql,params); return rows;
+if (!process.env.DATABASE_URL) {
+ try { process.loadEnvFile(); } catch {}
+}
+
+import pg from 'pg';
+
+const { Pool } = pg;
+
+function sqlWithParameters(sql, params) {
+ let index = 0;
+ return sql.replace(/\?/g, () => `$${++index}`);
+}
+
+function normalizeResult(result) {
+ const rows = result.rows;
+ rows.affectedRows = result.rowCount ?? 0;
+ rows.insertId = result.rows[0]?.id;
+ return rows;
+}
+
+const pool = new Pool({
+ connectionString: process.env.DATABASE_URL,
+ max: 10,
+ ssl: process.env.PGSSLMODE === 'require'
+   ? { rejectUnauthorized: false }
+   : false
+});
+
+function wrapClient(client) {
+ return {
+  async execute(sql, params = []) {
+   const result = await client.query(sqlWithParameters(sql, params));
+   return [normalizeResult(result), result];
+  },
+  async query(sql, params = []) {
+   return (await client.query(sqlWithParameters(sql, params))).rows;
+  },
+  beginTransaction: () => client.query('BEGIN'),
+  commit: () => client.query('COMMIT'),
+  rollback: () => client.query('ROLLBACK'),
+  release: () => client.release()
+ };
+}
+
+pool.getConnection = async () => wrapClient(await pool.connect());
+
+export { pool };
+
+export async function q(sql, params = []) {
+ const result = await pool.query(sqlWithParameters(sql, params));
+ return normalizeResult(result);
 }

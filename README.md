@@ -30,10 +30,10 @@ Public catalog, filters, galleries, maps and directions; registration and sign-i
 [Full screenshot index](docs/SCREENSHOTS.md) — desktop and mobile captures of the local system.
 
 ## Tech stack
-Node.js 22+, Express 5, MySQL 8, mysql2, bcryptjs, Helmet, express-rate-limit, HTML/CSS/JS, Leaflet, node:test. Render deferred.
+Node.js 22+, Express 5, PostgreSQL, pg, bcryptjs, Helmet, express-rate-limit, HTML/CSS/JS, Leaflet, node:test. Render-ready.
 
 ## Architecture
-[Architecture](docs/architecture.html) or /architecture locally. Guest/student/landlord → browser → Express routes → MySQL; backend → Nominatim, OSRM, Xendit.
+[Architecture](docs/architecture.html) or /architecture locally. Guest/student/landlord → browser → Express routes → PostgreSQL; backend → Nominatim, OSRM, Xendit.
 
 ## Course topics map
 | Topic | Implementation |
@@ -90,21 +90,20 @@ Base /api. Bearer token for authenticated routes. Error shape `{ "error": "messa
 [Nominatim](https://nominatim.org/) geocoding (keyless, contact User-Agent, throttling), [OSRM](https://project-osrm.org/) driving distance (keyless); src/maps.js uses timeout/cache. Leaflet and Google Maps directions are browser integrations. [Xendit](https://www.xendit.co/) requires test key and callback token; no real money. Nominatim and OSRM were verified locally by the team; OSRM returned 1.2613 km driving for listing 1. Demo coordinates are approximate; three listings were skipped during configuration. Xendit checkout and webhook remain pending.
 
 ## Installation and run
-Node 22+, MySQL running. Preserve your private `.env`. Run `npm ci`, `npm run db:migrate` (authorized database account), `npm run seed`, `npm run demo:counts`, `npm test`, then `npm start` or `npm run dev`.
+Node 22+, PostgreSQL running. Preserve your private `.env`. Run `npm ci`, `npm run db:migrate`, `npm run seed`, `npm run demo:counts`, `npm test`, then `npm start` or `npm run dev`.
 
 ## Environment variables
 | Variable | Purpose |
 |---|---|
 | PORT | HTTP port |
-| DB_HOST, DB_PORT, DB_USER, DB_PASSWORD, DB_NAME | MySQL connection |
+| DATABASE_URL | PostgreSQL connection string |
 | CAMPUS_LAT, CAMPUS_LON | Verified campus coordinates |
 | GEOCODER_AGENT | Contact-bearing user agent |
 | XENDIT_TEST_KEY, XENDIT_CALLBACK_TOKEN | Private sandbox credentials |
 | PUBLIC_URL | Checkout return URL |
-| DB_SSL, DB_CA | Verified TLS |
+| PGSSLMODE | Set to `require` for managed PostgreSQL TLS |
 | TRUST_PROXY | Proxy setting |
 | ALLOW_DEMO_SEED | Reserved; seed remains local only |
-| DB_ALLOW_PUBLIC_KEY_RETRIEVAL | Local-only authentication compatibility |
 
 ## Database and sample data
 [schema.sql](schema.sql). users → listings (landlord); users + listings → inquiries, rents, rent_plans; rents → payments; listings → listing_photos; users → sessions. Seeder targets 20 landlords, 24 students, 20 listings, 24 inquiries, 96 rent records, 24 cancelled historical plans, 24 simulated historical payments and 100 sample photos (reused illustrative assets for 14 additional demo properties) on a clean database. Sessions are transient, not seeded. Existing rows may change totals; run demo:counts. All sample names and properties fictional; no real rental offers. Fresh demo login: landlord20@example.invalid and student23@example.invalid, password DemoOnly123! (existing accounts retain passwords). Simulated payment rows are not proof of Xendit transactions.

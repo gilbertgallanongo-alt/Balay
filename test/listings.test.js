@@ -33,7 +33,7 @@ test('guests can browse, filter and read details and distance', async t => {
   const response = await api('?search=Sample&amenity=Water&max=3000');
   assert.equal(response.status, 200);
   assert.deepEqual(calls[0].params, ['%Sample%', '%Sample%', '%Water%', '3000.00']);
-  assert.match(calls[0].sql, /archived=0/);
+  assert.match(calls[0].sql, /archived=false/);
   assert.equal((await api('/7')).status, 200);
   assert.equal((await api('/7/distance')).status, 200);
 });
@@ -52,7 +52,7 @@ test('students cannot create listings', async t => {
 
 test('landlord can only list their own records', async t => {
   const api = await harness(t, { id: 10, role: 'landlord' }, async (sql, params) => {
-    assert.match(sql, /landlord_id=\?/);
+    assert.match(sql, /landlord_id=\$1/);
     assert.deepEqual(params, [10]);
     return [listing];
   });
@@ -84,9 +84,9 @@ test('owner edits and archives use ownership constraints and retain records', as
   });
   assert.equal((await api('/7', 'PUT', input)).status, 200);
   assert.equal((await api('/7', 'DELETE')).status, 204);
-  assert.match(writes[0].sql, /WHERE id=\? AND landlord_id=\?/);
+  assert.match(writes[0].sql, /WHERE id=\$11 AND landlord_id=\$12/);
   assert.deepEqual(writes[0].params.slice(-2), [7, 10]);
-  assert.match(writes[1].sql, /SET archived=1/);
+  assert.match(writes[1].sql, /SET archived=true/);
   assert.deepEqual(writes[1].params, [7, 10]);
 });
 

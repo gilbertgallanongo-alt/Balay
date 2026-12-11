@@ -22,13 +22,13 @@ export function createRent({
       SELECT r.*, l.name, u.name AS student,
       CASE
         WHEN paid_at IS NOT NULL THEN 'Paid'
-        WHEN due < CURDATE() THEN 'Overdue'
+        WHEN due < CURRENT_DATE THEN 'Overdue'
         ELSE 'Upcoming'
       END AS status
       FROM rents r
       JOIN listings l ON l.id = r.listing_id
       JOIN users u ON u.id = r.student_id
-      WHERE ${col} = ?
+      WHERE ${col} = $1
       ORDER BY due
     `, [req.user.id]);
 
@@ -44,12 +44,13 @@ export function createRent({
     try {
       const result = await query(`
         INSERT INTO rents(listing_id, student_id, due, amount)
-        SELECT i.listing_id, i.student_id, ?, ?
+        SELECT i.listing_id, i.student_id, $1, $2
         FROM inquiries i
         JOIN listings l ON l.id = i.listing_id
-        WHERE i.id = ?
-        AND l.landlord_id = ?
-        AND l.archived = 0
+        WHERE i.id = $3
+        AND l.landlord_id = $4
+        AND l.archived = false
+        RETURNING id
       `, [due, amount, inquiryId, req.user.id]);
 
       if (!result.affectedRows) {
@@ -61,7 +62,7 @@ export function createRent({
       });
 
     } catch (error) {
-      if (error.code === 'ER_DUP_ENTRY') {
+      if (error.code === '23505') {
         fail(
           'A rent record already exists for this due date',
           409
@@ -116,9 +117,9 @@ export function createRent({
         SELECT i.listing_id, i.student_id
         FROM inquiries i
         JOIN listings l ON l.id = i.listing_id
-        WHERE i.id = ?
-        AND l.landlord_id = ?
-        AND l.archived = 0
+        WHERE i.id = $1
+        AND l.landlord_id = $2
+        AND l.archived = false
         FOR UPDATE
       `, [inquiryId, req.user.id]);
 
@@ -132,11 +133,11 @@ export function createRent({
       const [existing] = await connection.execute(`
         SELECT id
         FROM rent_plans
-        WHERE listing_id = ?
-        AND student_id = ?
-        AND active = 1
-        AND start_due <= ?
-        AND end_due >= ?
+        WHERE listing_id = $1
+        AND student_id = $2
+        AND active = true
+        AND start_due <= $3
+        AND end_due >= $4
         LIMIT 1
         FOR UPDATE
       `, [
@@ -162,7 +163,8 @@ export function createRent({
           end_due,
           amount
         )
-        VALUES (?, ?, ?, ?, ?)
+        VALUES ($1, $2, $3, $4, $5)
+        RETURNING id
       `, [
         inquiry.listing_id,
         inquiry.student_id,
@@ -171,14 +173,14 @@ export function createRent({
         amount
       ]);
 
-      planId = result.insertId;
+      planId = result.insertId ?? result.id;
 
       await connection.commit();
 
     } catch (error) {
       await connection.rollback();
 
-      if (error.code === 'ER_DUP_ENTRY') {
+      if (error.code === '23505') {
         fail(
           'A schedule with this start date already exists',
           409
@@ -218,7 +220,7 @@ export function createRent({
       FROM rent_plans p
       JOIN listings l ON l.id = p.listing_id
       JOIN users u ON u.id = p.student_id
-      WHERE ${col} = ?
+      WHERE ${col} = $1
     `, [req.user.id]);
 
     res.json(plans);
@@ -228,10 +230,11 @@ export function createRent({
   rent.delete('/rent-plans/:id', role('landlord'), async (req, res) => {
     const result = await query(`
       UPDATE rent_plans p
-      JOIN listings l ON l.id = p.listing_id
-      SET p.active = 0
-      WHERE p.id = ?
-      AND l.landlord_id = ?
+      SET active = false
+      FROM listings l
+      WHERE l.id = p.listing_id
+      AND p.id = $1
+      AND l.landlord_id = $2
     `, [
       integer(req.params.id),
       req.user.id

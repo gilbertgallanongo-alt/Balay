@@ -85,7 +85,7 @@ app.use(express.static(
 
 app.use((err, req, res, next) => {
   const status =
-    err.code === 'ER_DUP_ENTRY'
+    err.code === '23505'
       ? 409
       : err.status || 500;
 
@@ -97,7 +97,7 @@ app.use((err, req, res, next) => {
     error:
       status >= 500
         ? 'Server error'
-        : err.code === 'ER_DUP_ENTRY'
+        : err.code === '23505'
           ? 'Record already exists'
           : err.message
   });
