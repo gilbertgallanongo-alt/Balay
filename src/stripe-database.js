@@ -39,3 +39,45 @@ export function createPaymentLookup({ query }) {
     };
   };
 }
+export function createSettlementAdapter({ database }) {
+  return {
+    async getConnection() {
+      const c = await database.getConnection();
+
+      return {
+        beginTransaction: () => c.beginTransaction(),
+        commit: () => c.commit(),
+        rollback: () => c.rollback(),
+        release: () => c.release(),
+
+        async lockPayment(rentId) {
+          const [rent] = await c.query(
+            `SELECT id, amount, paid_at
+             FROM rents
+             WHERE id = $1
+             FOR UPDATE`,
+            [rentId]
+          );
+
+          if (!rent) return null;
+
+          const [payment] = await c.query(
+            `SELECT external_id, invoice_id, status
+             FROM payments
+             WHERE rent_id = $1
+             FOR UPDATE`,
+            [rentId]
+          );
+
+          if (!payment) return null;
+
+          return {
+            ...rent,
+            ...payment,
+            reference: payment.external_id
+          };
+        }
+      };
+    }
+  };
+}

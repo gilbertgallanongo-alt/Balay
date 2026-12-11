@@ -54,3 +54,64 @@ test('live checkout reference is rejected before query', async () => {
 
   assert.equal(queried, false);
 });
+
+import { createSettlementAdapter } from '../src/stripe-database.js';
+
+test('adapter locks rent before payment', async () => {
+  const calls = [];
+
+  const adapter = createSettlementAdapter({
+    database: {
+      async getConnection() {
+        return {
+          async query(sql, params) {
+            calls.push(sql);
+
+            assert.deepEqual(params, [1]);
+            assert.match(sql, /FOR UPDATE/);
+
+            if (sql.includes('FROM rents')) {
+              return [{
+                id: 1,
+                amount: '2500.00',
+                paid_at: null
+              }];
+            }
+
+            return [{
+              external_id: 'pi_test_demo',
+              invoice_id: 'cs_test_demo',
+              status: 'PENDING'
+            }];
+          }
+        };
+      }
+    }
+  });
+
+  const connection = await adapter.getConnection();
+  const record = await connection.lockPayment(1);
+
+  assert.equal(record.id, 1);
+  assert.equal(record.reference, 'pi_test_demo');
+  assert.match(calls[0], /FROM rents/);
+  assert.match(calls[1], /FROM payments/);
+});
+
+test('adapter rejects missing rent record', async () => {
+  const adapter = createSettlementAdapter({
+    database: {
+      async getConnection() {
+        return {
+          async query() {
+            return [];
+          }
+        };
+      }
+    }
+  });
+
+  const connection = await adapter.getConnection();
+
+  assert.equal(await connection.lockPayment(999), null);
+});
