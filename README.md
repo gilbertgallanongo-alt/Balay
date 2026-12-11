@@ -203,4 +203,4 @@ ChatGPT assisted with source review, UI revisions, sample data, testing assets, 
 Three workstreams reported by the team: `iskidoe-gif` — property management; `mark2367` — user management; `gilbertgallanongo-alt` — rent management/payment. PR #4 payment merge was reported and terminal output confirmed commit `6143d75`. Confirm full names, individual commits and peer reviews against GitHub before submission.
 
 ### Deployed payment practice
-The Rent Tracker links to `/payment-practice.html`, a browser-only fictional checkout. It never sends payment requests or updates rent records. The local HTTP demo remains available via `npm run demo:payment`. Actual external Stripe checkout is not connected. Keep the database-writing simulator disabled on public deployments.
+The Rent Tracker uses the Pay Rent label and links to `/payment-practice.html`, a browser-only fictional checkout with a visible test-environment notice. It never sends payment requests or updates rent records. The local HTTP demo remains available via `npm run demo:payment`. Actual external Stripe checkout is not connected. Keep the database-writing simulator disabled on public deployments.
