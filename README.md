@@ -1,3 +1,5 @@
+> **Payment update:** Optional academic simulator replaces Xendit. See [sandbox setup and limitations](docs/PAYMENT-SANDBOX.md). Older Xendit references below are historical; no external payment integration is currently provided.
+
 # Balay — Boarding House Finder and Rent Tracker
 CS-10 · ELEC 3 · Node.js. Local URL: http://localhost:3000. Live URL: pending by request.
 

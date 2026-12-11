@@ -22,7 +22,7 @@ test('server serves the public shell and protects account actions', async t => {
   assert.equal((await fetch(origin + '/api/listings', { method: 'POST' })).status, 401);
   assert.equal((await fetch(origin + '/api/unknown')).status, 404);
   assert.equal((await fetch(origin + '/api/payments')).status, 401);
-  assert.equal((await fetch(origin + '/api/payments/webhook', {method:'POST',headers:{'Content-Type':'application/json'},body:'{}'})).status,401);
+  assert.equal((await fetch(origin + '/api/payments/webhook', {method:'POST',headers:{'Content-Type':'application/json'},body:'{}'})).status,404);
   for (const body of [
     {},
     { email: 'invalid', password: 'example' },
