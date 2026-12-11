@@ -1,4 +1,0 @@
-# Team workflow
-Keep old repository and database backup. Create an empty private GitHub repository, invite both collaborators. Owner opens extracted folder, checks `git status` and `.gitignore`, then `git init -b main`, `git add .`, `git diff --cached --stat`, `git commit -m "chore: integrate Balay baseline"`, `git remote add origin YOUR_NEW_REPOSITORY_URL`, `git push -u origin main`. Do not commit secrets or demo personal data.
-
-Each member clones the baseline and creates a separate branch: `feature/catalog` (public catalog, maps and listings), `feature/auth-inquiries` (authentication and inquiries), `feature/rent-payments` (rent plans and sandbox payments). Review and test assigned modules, implement actual fixes, stage only changed files, commit with accurate description, push branch, open PR. Review each other's changes before merge. Do not fabricate authorship or split already completed work to imply independent implementation.

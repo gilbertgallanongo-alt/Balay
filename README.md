@@ -48,7 +48,7 @@ Node.js 22+, Express 5, MySQL 8, mysql2, bcryptjs, Helmet, express-rate-limit, H
 | Built-ins | src/auth.js crypto; src/server.js path/url; src/seed.js fs |
 | HTTP/REST | src/listings.js CRUD; src/server.js |
 | Middleware | express.json, Helmet, identity, role, error handler |
-| Git | TEAM-GIT.md; actual contributions pending verification |
+| Git | GitHub workflow and contribution history |
 
 ## RESTful API
 Base /api. Bearer token for authenticated routes. Error shape `{ "error": "message" }`. Full request examples and assertions in [Postman collection](postman/Balay.postman_collection.json).
@@ -90,7 +90,7 @@ Base /api. Bearer token for authenticated routes. Error shape `{ "error": "messa
 [Nominatim](https://nominatim.org/) geocoding (keyless, contact User-Agent, throttling), [OSRM](https://project-osrm.org/) driving distance (keyless); src/maps.js uses timeout/cache. Leaflet and Google Maps directions are browser integrations. [Xendit](https://www.xendit.co/) requires test key and callback token; no real money. Nominatim and OSRM were verified locally by the team; OSRM returned 1.2613 km driving for listing 1. Demo coordinates are approximate; three listings were skipped during configuration. Xendit checkout and webhook remain pending.
 
 ## Installation and run
-Node 22+, MySQL running. Preserve your private .env. `npm ci`, `npm run db:migrate` (authorized database account), `npm run seed`, `npm run demo:counts`, `npm test`, `npm start` or `npm run dev`. See START-HERE.md.
+Node 22+, MySQL running. Preserve your private `.env`. Run `npm ci`, `npm run db:migrate` (authorized database account), `npm run seed`, `npm run demo:counts`, `npm test`, then `npm start` or `npm run dev`.
 
 ## Environment variables
 | Variable | Purpose |
