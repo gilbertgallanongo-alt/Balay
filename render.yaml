@@ -24,9 +24,9 @@ services:
       - key: PGSSLMODE
         value: require
       - key: CAMPUS_LAT
-        sync: false
+        value: '16.0320787'
       - key: CAMPUS_LON
-        sync: false
+        value: '120.2297916'
       - key: GEOCODER_AGENT
         sync: false
       - key: PUBLIC_URL
