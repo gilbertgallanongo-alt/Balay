@@ -350,3 +350,21 @@ main .dash-columns > :is(.dash-overview,.dash-panel) { align-self: stretch; heig
 /* Mobile viewport containment, without hiding overflowing content. */
 @media(max-width:767px){
  html{scrollbar-gutter:auto} body{min-width:0;width:100%} body>header{max-width:100%;gap:8px} body>header #menu{margin:0;flex:0 0 44px} main{min-width:0;max-width:100%;width:100%} main .hero,main .search-bar,main .grid,main .dash-columns,main .property-detail-layout{grid-template-columns:minmax(0,1fr)} main .hero>*,main .search-bar>*,main .grid>*,main .dash-columns>*{min-width:0;max-width:100%} main .hero-art,main form,main input,main select,main textarea{max-width:100%;min-width:0} main .hero-notes{flex-wrap:wrap} main .rent-table,main .dash-table-wrap{max-width:100%;overflow-x:auto} main img{max-width:100%} main .section-heading{flex-wrap:wrap} }
+
+ @media (min-width: 901px) {
+  .property-detail-layout {
+    align-items: stretch;
+  }
+
+  .property-detail-layout > div:first-child,
+  .property-detail-layout > .detail-sidebar {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .property-detail-layout .detail-about,
+  .property-detail-layout .detail-location {
+    flex: 1;
+  }
+}

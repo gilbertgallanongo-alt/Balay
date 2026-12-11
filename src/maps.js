@@ -15,14 +15,20 @@ export async function geocode(address){
  if(!Array.isArray(a)||!a.length)fail('Address not found',404);
  return {lat:num(a[0].lat,-90,90),lon:num(a[0].lon,-180,180)};
 }
-const distanceProfiles = new Set(['driving', 'walking', 'cycling']);
-
-export async function distance(lat,lon,profile='driving'){
+const routing = {
+ driving: ['OSRM_DRIVING_URL','https://routing.openstreetmap.de/routed-car','driving'],
+ walking: ['OSRM_WALKING_URL','https://routing.openstreetmap.de/routed-foot','foot'],
+ cycling: ['OSRM_CYCLING_URL','https://routing.openstreetmap.de/routed-bike','bike']
+};
+export async function distance(lat,lon,profile='driving',fetcher=fetch){
  if(lat==null||lon==null)fail('Listing coordinates are not available',400);
- if(!distanceProfiles.has(profile))fail('Invalid distance profile',400);
+ if(!Object.hasOwn(routing,profile))fail('Invalid distance profile',400);
  const a=num(process.env.CAMPUS_LAT,-90,90),b=num(process.env.CAMPUS_LON,-180,180);
- const osrmProfile = profile === 'cycling' ? 'bike' : profile === 'walking' ? 'foot' : 'driving';
- const d=await request(`https://router.project-osrm.org/route/v1/${osrmProfile}/${num(lon,-180,180)},${num(lat,-90,90)};${b},${a}?overview=false`);
- if(d.code!=='Ok'||!d.routes?.length)fail('No route found',404);
- return {km:num(d.routes[0].distance,0,1e9)/1000,profile};
+ const [key,base,mode]=routing[profile];
+ const endpoint=(process.env[key]||base).replace(/\/+$/,'');
+ const d=await request(`${endpoint}/route/v1/${mode}/${num(lon,-180,180)},${num(lat,-90,90)};${b},${a}?overview=false`,{},fetcher);
+ if(d?.code==='NoRoute'||d?.code==='NoSegment')fail('No route found for this travel mode',404);
+ const route=d?.routes?.[0];
+ if(d?.code!=='Ok'||!route||!Number.isFinite(route.distance)||route.distance<0||!Number.isFinite(route.duration)||route.duration<0)fail('Invalid routing provider response',503);
+ return {km:route.distance/1000, durationSeconds:route.duration, profile};
 }

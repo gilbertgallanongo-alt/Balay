@@ -27,3 +27,18 @@ test('distance rejects missing listing coordinates before calling a provider', a
 test('distance rejects unsupported travel profiles', async () => {
   await assert.rejects(distance(16, 120, 'boat'), { status: 400 });
 });
+
+test('each travel mode uses a distinct routing service and returns provider duration', async () => {
+ process.env.CAMPUS_LAT='16'; process.env.CAMPUS_LON='120';
+ const cases=[['driving','routed-car',2100,360],['walking','routed-foot',1300,1020],['cycling','routed-bike',1500,420]];
+ for(const [profile,endpoint,meters,seconds] of cases){
+  const result=await distance(16.01,120.01,profile,async url=>{
+   assert.ok(url.includes('/'+endpoint+'/'));
+   return {ok:true,json:async()=>({code:'Ok',routes:[{distance:meters,duration:seconds}]})};
+  });
+  assert.deepEqual(result,{km:meters/1000,durationSeconds:seconds,profile});
+ }
+});
+test('missing provider duration fails rather than inventing an ETA',async()=>{
+ await assert.rejects(distance(16.02,120.02,'walking',async()=>({ok:true,json:async()=>({code:'Ok',routes:[{distance:1000}]})})),{status:503});
+});
