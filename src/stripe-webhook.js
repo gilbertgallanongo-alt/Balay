@@ -53,8 +53,10 @@ export function validatePaymentEvent(event, rent, payment) {
   return {
     status: 'VERIFIED_TEST_PAYMENT',
     rentId: rent.id,
-    reference: session.payment_intent
-
+    reference: session.payment_intent,
+    sessionId: session.id,
+    amountTotal: session.amount_total,
+    currency: session.currency
   };
 }
 export function createWebhookHandler({
