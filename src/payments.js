@@ -4,20 +4,26 @@ import {q,pool} from './db.js';
 import {role} from './auth.js';
 import {integer,fail} from './validation.js';
 // Academic simulator only. No financial credentials or external payment calls.
-export function createPayments({query=q,database=pool,enabled=()=>process.env.BALAY_PAYMENT_SANDBOX==='1'}={}) {
+export function allowedTestRent(id, env=process.env) {
+ return env.BALAY_PAYMENT_SANDBOX==='1' && env.BALAY_ISOLATED_TEST_DATABASE==='1' && (env.BALAY_TEST_RENT_IDS||'').split(',').map(x=>x.trim()).includes(String(id));
+}
+export function createPayments({query=q,database=pool,enabled=()=>process.env.BALAY_PAYMENT_SANDBOX==='1' && process.env.BALAY_ISOLATED_TEST_DATABASE==='1',allowed=allowedTestRent}={}) {
  const router=express.Router();
  const guard=(req,res,next)=>{if(!enabled())fail('Payment simulator disabled',503);next();};
+ router.get('/availability',role('student'),(req,res)=>res.json({enabled:enabled(),rentIds:enabled()?(process.env.BALAY_TEST_RENT_IDS||'').split(',').map(x=>x.trim()).filter(x=>/^\d+$/.test(x)):[]}));
  router.get('/',role(),async(req,res)=>{
   const column=req.user.role==='student'?'r.student_id':'l.landlord_id';
   res.json(await query(`SELECT p.id,p.rent_id,p.external_id,p.invoice_id,p.status,r.amount,r.paid_at,l.name FROM payments p JOIN rents r ON r.id=p.rent_id JOIN listings l ON l.id=r.listing_id WHERE ${column}=$1 ORDER BY p.id DESC`,[req.user.id]));
  });
  router.post('/checkout/:id',role('student'),guard,async(req,res)=>{
-  const [r]=await query('SELECT id,amount,paid_at FROM rents WHERE id=$1 AND student_id=$2',[integer(req.params.id),req.user.id]);
+  const id=integer(req.params.id);if(!allowed(id))fail('This rent is not enabled for test payments',403);
+  const [r]=await query('SELECT r.id,r.amount,r.paid_at,r.due,l.name FROM rents r JOIN listings l ON l.id=r.listing_id WHERE r.id=$1 AND r.student_id=$2',[id,req.user.id]);
   if(!r)fail('Rent not found',404);if(r.paid_at)fail('Already paid',409);
-  res.json({rentId:r.id,amount:r.amount,currency:'PHP',simulated:true});
+  res.json({rentId:r.id,amount:r.amount,currency:'PHP',property:r.name,due:r.due,simulated:true});
  });
  router.post('/simulate/:id',role('student'),guard,async(req,res)=>{
   const id=integer(req.params.id), outcome=req.body?.outcome;
+  if(!allowed(id))fail('This rent is not enabled for test payments',403);
   if(!['success','failed','cancelled'].includes(outcome))fail('Invalid test outcome',400);
   const c=await database.getConnection();
   try {

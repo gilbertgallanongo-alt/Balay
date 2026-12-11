@@ -204,3 +204,6 @@ Three workstreams reported by the team: `iskidoe-gif` — property management; `
 
 ### Deployed payment practice
 The Rent Tracker uses the Pay Rent label and links to `/payment-practice.html`, a browser-only fictional checkout with a visible test-environment notice. It never sends payment requests or updates rent records. The local HTTP demo remains available via `npm run demo:payment`. Actual external Stripe checkout is not connected. Keep the database-writing simulator disabled on public deployments.
+
+### Persistent academic payment testing
+Payment checkout now uses selected rent IDs and stores simulated outcomes through the existing transactional API. Both flags `BALAY_PAYMENT_SANDBOX=1` and `BALAY_ISOLATED_TEST_DATABASE=1` plus an explicit comma-separated `BALAY_TEST_RENT_IDS` allowlist are required. Use a separate deployment and database containing only fictional records; never enable these flags on a shared or real rental database. The flags are operator assertions, not automatic database isolation. Student and landlord rent views read the saved records and payment history. No external provider is connected. Verify on the isolated database before claiming end-to-end completion.
