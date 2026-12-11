@@ -1,13 +1,15 @@
 # Balay — Boarding House Finder and Rent Tracker
-CS-10 · ELEC 3 · Node.js. Local URL: http://localhost:3000. Live URL: https://balay-20g1.onrender.com (Render deployment reported live; latest UI smoke test pending).
+CS-10 · ELEC 3 · Node.js. Local URL: http://localhost:3000. Live URL: https://balay-20g1.onrender.com (public health endpoint responded; release deployment pending).
 
 ## Problem, objectives and users
 Students need a single place to compare rent, amenities and availability; landlords need to manage their own listings, inquiries and rent. Guests browse; students inquire and track bills; landlords manage owned records.
 
 ## Features
-Public catalog, filters, galleries, maps and directions; registration and sign-in; owner-scoped listings and inquiries; rent and monthly schedules; isolated fictional payment practice. See [evidence guide](docs/EVIDENCE.md) for historical local desktop/mobile captures; recapture changed screens.
+Public catalog, filters, galleries, maps and directions; registration and sign-in; owner-scoped listings and inquiries; rent and monthly schedules; isolated fictional payment practice. See [evidence guide](docs/EVIDENCE.md) for historical local desktop/mobile captures.
 
 ### System screenshots
+
+[Current simulated checkout](docs/screenshots/payment-checkout-desktop.png). [Architecture](docs/screenshots/architecture-desktop.png). [Comparison](docs/screenshots/comparison-mobile.png). Other captures below are historical local evidence.
 
 **Boarding house details** — property information and gallery access.
 
@@ -83,13 +85,13 @@ Base /api. Bearer token for authenticated routes. Error shape `{ "error": "messa
 | POST | /rent-plans | Schedule | inquiry_id,due,end_due,amount | 201 id | Landlord |
 | DELETE | /rent-plans/:id | Cancel | — | 204 | Owner |
 | GET | /payments | Own payment history | — | 200 array | Signed in |
-| POST | /payments/checkout/:id | Legacy checkout (disabled on public deployment) | — | 200 simulated rent details | Student |
-| POST | /payments/simulate/:id | Legacy database-writing simulator (isolated test DB only) | outcome | 200 simulated result | Student |
+| POST | /payments/checkout/:id | Simulated checkout details for an eligible unpaid rent | — | 200 simulated rent details | Student |
+| POST | /payments/simulate/:id | Record a simulated outcome on an isolated test DB | outcome | 200 simulated result | Student |
 
 ## External APIs
-[Nominatim](https://nominatim.org/) geocoding and [OSRM](https://project-osrm.org/) routing (driving, walking, cycling) are keyless. `src/maps.js` uses a five-second timeout, one-hour cache, geocoding throttling and provider error handling. Leaflet and Google Maps links are browser integrations. Earlier local geocoding and driving tests were reported successful; coordinates are illustrative. Current live provider calls have not been independently rechecked.
+[Nominatim](https://nominatim.org/) geocoding and [OSRM](https://project-osrm.org/) routing (driving, walking, cycling) are keyless. `src/maps.js` uses a five-second timeout, one-hour cache, geocoding throttling and provider error handling. Leaflet and Google Maps links are browser integrations. Earlier local geocoding and driving tests were reported successful; coordinates are illustrative. Direct release probes returned HTTP 200 for Nominatim and all three OSRM modes. The OpenStreetMap tile connectivity probe failed from the verification environment.
 
-Payment practice at `/payment-practice.html` is browser-only, fictional and never updates rental records. `npm run demo:payment` starts a separate loopback HTTP exercise on port 3100. Stripe checkout, signature validation and settlement modules are tested offline; no external Stripe checkout or webhook is mounted in the main server. External payment requirement remains outstanding. See [payment verification](docs/PAYMENT-FINAL-VERIFICATION.md).
+The checkout at `/payment-practice.html?rent=<id>` records simulated outcomes for eligible rents on an isolated PostgreSQL database. `npm run demo:payment` starts a separate loopback HTTP exercise on port 3100. Stripe checkout, signature validation and settlement modules are tested offline; no external Stripe checkout or webhook is mounted in the main server. External payment requirement remains outstanding. See [payment verification](docs/PAYMENT-FINAL-VERIFICATION.md).
 
 ## Installation and run
 Use Node.js 22+ and a separate local PostgreSQL test database. Copy `.env.example` to `.env` only if it does not exist, configure the local connection privately, then run `npm ci`, `npm run db:migrate`, `npm run seed`, `npm run demo:counts`, `npm test`, and `npm start` or `npm run dev`. Never seed or run mutating tests against the shared Render database. Do not publish credentials.
@@ -104,12 +106,13 @@ Use Node.js 22+ and a separate local PostgreSQL test database. Copy `.env.exampl
 | GEOCODER_AGENT | Contact-bearing user agent |
 | OSRM_DRIVING_URL, OSRM_WALKING_URL, OSRM_CYCLING_URL | Optional routing service overrides |
 | TRUST_PROXY | Set to 1 behind trusted proxy |
-| BALAY_PAYMENT_SANDBOX | Legacy database-writing simulator; disabled by default; keep disabled publicly |
+| BALAY_PAYMENT_SANDBOX, BALAY_ISOLATED_TEST_DATABASE | Set both to 1 only on a confirmed fictional-data database |
+| BALAY_TEST_RENT_IDS | Comma-separated eligible rent IDs |
 | NODE_ENV | Runtime environment |
 | PUBLIC_URL, ALLOW_DEMO_SEED | Retained configuration; not active payment credentials |
 
 ## Database and sample data
-[schema.sql](schema.sql). users → listings (landlord); users + listings → inquiries, rents, rent_plans; rents → payments; listings → listing_photos; users → sessions. Seeder targets 20 landlords, 24 students, 20 listings, 24 inquiries, 96 rent records, 24 cancelled historical plans, 24 simulated historical payments and 100 sample photos (reused illustrative assets for 14 additional demo properties) on a clean database. Sessions are transient, not seeded. Existing rows may change totals; run demo:counts. All sample names and properties fictional; no real rental offers. Demo password for every account: `password1234`. Simulated payment rows are not proof of external transactions.
+[schema.sql](schema.sql). users → listings (landlord); users + listings → inquiries, rents, rent_plans; rents → payments; listings → listing_photos; users → sessions. Seeder targets 20 landlords, 24 students, 20 listings, 24 inquiries, 96 rent records, 24 cancelled historical plans, 24 simulated historical payments and 100 sample photos (reused illustrative assets for 14 additional demo properties) and 24 payment attempts after migration backfill on a clean database. The final local verification reproduced those counts. Sessions start at zero. Existing rows may change totals; run demo:counts. All sample names and properties fictional; no real rental offers. Demo password for every account: `password1234`. Simulated payment rows are not proof of external transactions.
 
 ### Demo landlord accounts
 
@@ -167,31 +170,15 @@ Use Node.js 22+ and a separate local PostgreSQL test database. Copy `.env.exampl
 
 ### Entity Relationship Diagram (ERD)
 
-![PostgreSQL schema relationship diagram](docs/Balay_PostgreSQL_ERD.png)
-
-Generated from the checked-in PostgreSQL schema (8 tables, 10 foreign keys). [Editable Graphviz source](docs/erd.dot). The older MySQL Workbench model and PNG are historical, not current PostgreSQL evidence. Hosted schema has not been independently introspected.
-
-### Historical local database counts (December 10, 2026; before PostgreSQL migration)
-
-| Record | Count |
-|---|---:|
-| Students | 24 |
-| Landlords | 22 |
-| Listings | 22 |
-| Inquiries | 25 |
-| Rents | 96 |
-| Payments (SIMULATED) | 24 |
-| Rent plans | 25 |
-| Listing photos | 105 |
-
-Counts include test records; they do not establish active listing totals. Refresh with `npm run demo:counts` on the intended database; hosted counts remain unverified.
-
+See the [PostgreSQL ERD and schema notes](docs/DATABASE.md), with nine tables and eleven foreign keys. The [Graphviz source](docs/erd.dot) is editable.
 
 ## Testing
-Latest supplied local terminal output after the payment UI fix: **98 passed, 0 failed, 0 skipped**. Earlier 47-test reports are historical. Run `npm test` and `npm run check` after changes. [Prior 98-test evidence](docs/stripe-test-results.txt), [API verification](docs/API-TEST-RESULTS.md), [payment verification](docs/PAYMENT-FINAL-VERIFICATION.md). The repair collection recorded 6 requests and 8 assertions, zero failures; full collection pass is not claimed. Use [Postman instructions](postman/START_HERE.md) on an isolated database. Browser payment practice and live smoke tests remain to be verified after the UI fix.
+
+Run `npm run check`, `npm test` and `node scripts/compare.js`. With a local PostgreSQL test database available, run `npx playwright install chromium` and `node --env-file=.env.test scripts/verify-local.mjs`. See the [final verification and compliance checklist](docs/RELEASE-REVIEW.md) and [Postman instructions](postman/START_HERE.md).
 
 ## Deployment
-Render web service `balay`, branch `main`, managed PostgreSQL `balay-db`; [live application](https://balay-20g1.onrender.com). Render screenshot confirmed commit `6143d75` live on December 11, 2026; uploaded source is `a2eb0be`, whose deployment is not independently confirmed. Build/start/health configuration is in `render.yaml`. Keep the legacy simulator disabled and never commit `.env`. See [release review](docs/RELEASE-REVIEW.md).
+
+See the [local and Render deployment guide](docs/DEPLOYMENT.md). The existing service remains at https://balay-20g1.onrender.com.
 
 ## AI Slop vs engineered
 [Compare page](docs/compare.html) or /compare. `node scripts/compare.js` compares illustrative weak rent validation and engineered validation. The reported local comparison run passed 2/5 baseline cases (40%) and 5/5 engineered cases (100%). See [comparison results](docs/comparison-test-results.txt). This is a reconstructed example, not historical evidence. Reconstructed desktop/mobile previews were captured locally; historical initial screenshots and group review remain unverified. Recapture after layout changes.
@@ -202,11 +189,6 @@ ChatGPT assisted with source review, UI revisions, sample data, testing assets, 
 ## Contributors
 Three workstreams reported by the team: `iskidoe-gif` — property management; `mark2367` — user management; `gilbertgallanongo-alt` — rent management/payment. PR #4 payment merge was reported and terminal output confirmed commit `6143d75`. Confirm full names, individual commits and peer reviews against GitHub before submission.
 
-### Deployed payment practice
-The Rent Tracker uses the Pay Rent label and links to `/payment-practice.html`, a browser-only fictional checkout with a visible test-environment notice. It never sends payment requests or updates rent records. The local HTTP demo remains available via `npm run demo:payment`. Actual external Stripe checkout is not connected. Keep the database-writing simulator disabled on public deployments.
+## Simulated payments
 
-### Persistent academic payment testing
-Payment checkout now uses selected rent IDs and stores simulated outcomes through the existing transactional API. Both flags `BALAY_PAYMENT_SANDBOX=1` and `BALAY_ISOLATED_TEST_DATABASE=1` plus an explicit comma-separated `BALAY_TEST_RENT_IDS` allowlist are required. Use a separate deployment and database containing only fictional records; never enable these flags on a shared or real rental database. The flags are operator assertions, not automatic database isolation. Student and landlord rent views read the saved records and payment history. No external provider is connected. Verify on the isolated database before claiming end-to-end completion.
-
-### Payment attempt history update
-See [migration and verification guide](docs/PAYMENT-ATTEMPTS.md). This supersedes earlier browser-only payment descriptions for eligible isolated test rents. `payment_attempts` is a ninth table linked to `rents`; it retains new simulated outcomes separately from the latest `payments` snapshot. `GET /api/payments/attempts` returns signed-in, role-scoped attempt history (200 array). Existing snapshots are imported without inventing historical timestamps. No external provider is connected.
+On an isolated fictional-data deployment, students can open a checkout for eligible rents from Rent Tracker. Simulation requires both safety flags and an explicit allowlist. A successful attempt marks the rent Paid and stores its reference in the same PostgreSQL transaction. Failed and cancelled attempts leave rent unpaid and remain visible in attempt history. A repeated successful settlement returns the prior reference. This workflow makes no actual charges. See the [payment and migration guide](docs/PAYMENT-ATTEMPTS.md).

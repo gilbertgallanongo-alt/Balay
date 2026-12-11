@@ -2025,90 +2025,267 @@
       ]
     },
     {
-      "name": "06 Payment history and webhook rejection",
+      "name": "06 Payment reads and permissions",
       "item": [
         {
-          "name": "Student payment history",
+          "name": "Student payment snapshots",
           "request": {
             "method": "GET",
+            "url": "{{base_url}}/api/payments",
+            "auth": {
+              "type": "noauth"
+            },
             "header": [
               {
                 "key": "Authorization",
                 "value": "Bearer {{student_token}}"
               }
-            ],
-            "url": {
-              "raw": "{{base_url}}/api/payments",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "api",
-                "payments"
-              ]
-            },
-            "auth": {
-              "type": "noauth"
-            }
+            ]
           },
           "event": [
-            {
-              "listen": "prerequest",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "const required = [\"student_token\"];",
-                  "for (const k of required) { if (!pm.collectionVariables.get(k)) { throw new Error(\"Run preceding requests first: missing \" + k); } }"
-                ]
-              }
-            },
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
-                  "pm.test(\"Array\",()=>pm.expect(pm.response.json()).to.be.an(\"array\"));"
-                ],
-                "id": "97ecd58d-ea43-40c5-ac66-3b712b67e91a"
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Expected response', () => { pm.expect(pm.response.json()).to.be.an('array'); });"
+                ]
               }
             }
-          ],
-          "response": []
+          ]
         },
         {
-          "name": "Reject unauthenticated webhook",
+          "name": "Landlord payment attempts",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/payments/attempts",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{landlord_token}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Expected response', () => { pm.expect(pm.response.json()).to.be.an('array'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Student payment attempts",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/payments/attempts",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{student_token}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Expected response', () => { pm.expect(pm.response.json()).to.be.an('array'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Anonymous history denied",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/payments/attempts",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Student availability",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/payments/availability",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{student_token}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Expected response', () => { pm.expect(pm.response.json().rentIds).to.be.an('array'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Landlord availability denied",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/payments/availability",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{landlord_token}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Anonymous checkout denied",
           "request": {
             "method": "POST",
+            "url": "{{base_url}}/api/payments/checkout/{{rent_id}}",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Unattached provider webhook route",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/payments/webhook",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Optional B - Enable isolated local fixture before running",
+      "item": [
+        {
+          "name": "Eligible rent checkout",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/payments/checkout/{{rent_id}}",
+            "auth": {
+              "type": "noauth"
+            },
             "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{student_token}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Expected response', () => { pm.expect(pm.response.json().currency).to.eql('PHP'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Invalid outcome",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/payments/simulate/{{rent_id}}",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{student_token}}"
+              },
               {
                 "key": "Content-Type",
                 "value": "application/json"
               }
             ],
-            "url": {
-              "raw": "{{base_url}}/api/payments/webhook",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "api",
-                "payments",
-                "webhook"
-              ]
-            },
-            "description": "Expected HTTP 401. Role: public.",
             "body": {
               "mode": "raw",
-              "raw": "{}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "auth": {
-              "type": "noauth"
+              "raw": "{\"outcome\": \"invalid\"}"
             }
           },
           "event": [
@@ -2117,14 +2294,210 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
-                  "pm.test(\"JSON error\", () => pm.expect(pm.response.json().error).to.be.a(\"string\"));"
-                ],
-                "id": "a3354652-24bc-451f-ba60-7d2574bed2a0"
+                  "pm.test('HTTP 400', () => pm.response.to.have.status(400));"
+                ]
               }
             }
-          ],
-          "response": []
+          ]
+        },
+        {
+          "name": "Failed attempt",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/payments/simulate/{{rent_id}}",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{student_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"outcome\": \"failed\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Expected response', () => { pm.expect(pm.response.json().status).to.eql('FAILED'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cancelled attempt",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/payments/simulate/{{rent_id}}",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{student_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"outcome\": \"cancelled\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Expected response', () => { pm.expect(pm.response.json().status).to.eql('CANCELLED'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Successful attempt",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/payments/simulate/{{rent_id}}",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{student_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"outcome\": \"success\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Expected response', () => { const p = pm.response.json(); pm.expect(p.status).to.eql('SIMULATED'); pm.collectionVariables.set('successful_reference', p.reference); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Idempotent success",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/payments/simulate/{{rent_id}}",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{student_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"outcome\": \"success\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Expected response', () => { pm.expect(pm.response.json().reference).to.eql(pm.collectionVariables.get('successful_reference')); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Paid checkout conflict",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/payments/checkout/{{rent_id}}",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{student_token}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 409', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Three retained attempts",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/payments/attempts",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{student_token}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Expected response', () => { const attempts = pm.response.json().filter(x => String(x.rent_id) === String(pm.collectionVariables.get('rent_id'))); pm.expect(attempts.map(x => x.status)).to.eql(['SIMULATED','CANCELLED','FAILED']); pm.expect(new Set(attempts.map(x => x.reference)).size).to.eql(3); });"
+                ]
+              }
+            }
+          ]
         }
       ]
     },

@@ -8,8 +8,7 @@ services:
   - type: web
     name: balay
     runtime: node
-    buildCommand: npm ci --no-audit --no-fund
-    preDeployCommand: npm run db:migrate
+    buildCommand: npm ci --no-audit --no-fund && npm run db:migrate
     startCommand: npm start
     healthCheckPath: /api/health
     envVars:
@@ -31,7 +30,3 @@ services:
         sync: false
       - key: PUBLIC_URL
         value: https://balay-20g1.onrender.com
-      - key: XENDIT_TEST_KEY
-        sync: false
-      - key: XENDIT_CALLBACK_TOKEN
-        sync: false

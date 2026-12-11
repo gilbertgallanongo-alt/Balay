@@ -9,5 +9,24 @@ async function request(path,body){
 }
 async function load(){try{if(!/^\d+$/.test(rent||''))throw Error('Select an eligible rent from Rent Tracker.');const data=await request('checkout/'+rent,{});get('amount').textContent=new Intl.NumberFormat('en-PH',{style:'currency',currency:'PHP'}).format(data.amount);get('property').textContent=data.property;checkout.disabled=false;}catch(e){get('message').textContent=e.message;}}
 checkout.onclick=()=>{if(busy||paid)return;checkout.hidden=true;choices.hidden=false;get('outcome').focus();};
-confirmButton.onclick=async()=>{if(busy||paid)return;busy=true;confirmButton.disabled=true;try{const outcome=get('outcome').value;const data=await request('simulate/'+rent,{outcome});paid=data.status==='SIMULATED';choices.hidden=true;checkout.hidden=paid;get('state').textContent=paid?'Paid (test)':'Unpaid';get('heading').textContent=paid?'Payment Successful':'Payment checkout';get('message').textContent=paid?'Test payment recorded.':data.status==='FAILED'?'Payment declined. You may try again.':'Payment cancelled. No charges were made.';get('reference').textContent='Test transaction reference: '+data.reference;get('confirmation-note').hidden=!paid;get('return').hidden=!paid;}catch(e){get('message').textContent=e.message;}finally{busy=false;confirmButton.disabled=false;}};
+confirmButton.onclick=async()=>{
+ if(busy||paid)return;
+ busy=true;
+ confirmButton.disabled=true;
+ try{
+  const data=await request('simulate/'+rent,{outcome:get('outcome').value});
+  paid=data.status==='SIMULATED';
+  const failed=data.status==='FAILED';
+  choices.hidden=true;
+  checkout.hidden=paid;
+  checkout.textContent=failed?'Retry Payment':'Pay Rent';
+  get('state').textContent=paid?'Paid (test)':failed?'Failed':'Cancelled';
+  get('heading').textContent=paid?'Payment successful':'Payment checkout';
+  get('message').textContent=paid?'Test payment recorded.':failed?'Payment declined. Your rent is still unpaid.':'Payment cancelled. Your rent is still unpaid.';
+  get('reference').textContent='Test transaction reference: '+data.reference;
+  get('confirmation-note').hidden=!paid;
+  get('return').hidden=!paid;
+ }catch(e){get('message').textContent=e.message;}
+ finally{busy=false;confirmButton.disabled=false;}
+};
 load();

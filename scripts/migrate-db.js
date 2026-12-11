@@ -12,8 +12,11 @@ const client = new pg.Client({
 
 try {
  await client.connect();
+ await client.query('BEGIN');
+ await client.query('SELECT pg_advisory_xact_lock(182749, 1)');
  const sql = await readFile(new URL('../schema.sql', import.meta.url), 'utf8');
  await client.query(sql);
+ await client.query('COMMIT');
  console.log('Tables ready');
 } finally {
  await client.end();

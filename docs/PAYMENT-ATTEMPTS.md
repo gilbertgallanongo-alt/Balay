@@ -1,16 +1,25 @@
-# Payment attempt history update
+﻿# Simulated payments and attempt history
 
-Apply the overlay at the project root. Stop local server. Before deploying, migrate both isolated databases using the commands below from PowerShell. Existing payment rows are preserved. Never enable simulation on real rental data.
+The simulator records fictional outcomes and makes no actual charges. A separate exercise is available through `npm run demo:payment` on the loopback server at port 3100.
 
-```powershell
-node --env-file=.env.test -e "const u=new URL(process.env.DATABASE_URL); if(u.hostname!=='127.0.0.1'||u.pathname!=='/balay_test') throw Error('Wrong database'); await import('./scripts/migrate-db.js')"
-node --env-file=.env.hosted-test -e "const u=new URL(process.env.DATABASE_URL); if(!u.hostname.endsWith('.oregon-postgres.render.com')||u.pathname!=='/balay_test') throw Error('Wrong database'); await import('./scripts/migrate-db.js')"
-npm run check
-npm test
-```
+## Migration
 
-Restart local server with `.env.test` only after verifying its database and port. Commit changed files and deploy main after both migrations succeed. Verify Render still points to the isolated hosted database (Blueprint sync may change its connection). Keep secrets out of Git.
+Use the correct private environment for each isolated test database. Verify the actual database host, name and data ownership before migration. Reference commands and Render settings are in [the deployment guide](DEPLOYMENT.md). The migration creates the attempts table and imports surviving historical simulated snapshots once by unique reference. Earlier overwritten attempts cannot be reconstructed. Unknown historical dates remain unavailable.
 
-Both student and landlord see separate rent and payment status and attempt history. Failed and cancelled attempts do not settle rent. Success settles rent and appends an attempt in the same transaction. Repeated successful settlement returns the existing reference without appending a duplicate. Existing payment snapshots are imported once; overwritten historical attempts cannot be recovered and unknown dates are displayed as unavailable. No actual charges or external provider calls.
+## Main application workflow
 
-GET /api/payments/attempts returns role-scoped history with id, rent_id, reference, status, amount, created_at, name, student. Verify failed, cancelled, successful, refresh, landlord view, and duplicate success. Use a fresh eligible unpaid rent. Runtime and live database verification pending.
+1. On a fictional-data test database, set `BALAY_PAYMENT_SANDBOX=1` and `BALAY_ISOLATED_TEST_DATABASE=1`. Put the eligible unpaid test rent IDs in `BALAY_TEST_RENT_IDS`.
+2. Sign in as the student who owns an eligible rent and open Pay Rent. Checkout reads the amount and property from PostgreSQL.
+3. A failed attempt displays Failed and offers Retry Payment. A cancelled attempt displays Cancelled. Both retain the unpaid rent status.
+4. Success updates the rent to Paid and saves the attempt in the same transaction. Replaying the successful outcome returns the existing reference. Each newly accepted attempt gets a unique reference.
+5. Refresh or sign back in as the student and check payment history. The responsible landlord sees the same attempts in Rent management.
+
+| Endpoint | Access and response |
+| --- | --- |
+| GET /api/payments/availability | Student. Returns enabled and caller's eligible unpaid rent IDs |
+| GET /api/payments | Student or landlord. Returns latest snapshots in role scope |
+| GET /api/payments/attempts | Student or landlord. Returns role-scoped history in descending ID order |
+| POST /api/payments/checkout/:id | Student. Loads amount, PHP currency, property and due date |
+| POST /api/payments/simulate/:id | Student. Accepts success, failed or cancelled; returns simulated status and reference |
+
+The checkout and simulation endpoints return 401 for guests, 403 for ineligible calls, 404 for another student's allowlisted rent, 409 for conflicts and 503 when disabled. Invalid outcomes return 400. Hosted payment testing is pending.

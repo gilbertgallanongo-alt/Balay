@@ -33,6 +33,13 @@ function normalizeExecuteResult(result) {
 const pool = new Pool({
  connectionString: process.env.DATABASE_URL,
  max: 10,
+ types: {
+  getTypeParser(oid, format) {
+   // PostgreSQL DATE is a calendar day, independent of the server timezone.
+   if (oid === pg.types.builtins.DATE && format === 'text') return value => value;
+   return pg.types.getTypeParser(oid, format);
+  }
+ },
  ssl: process.env.PGSSLMODE === 'require'
    ? { rejectUnauthorized: false }
    : false

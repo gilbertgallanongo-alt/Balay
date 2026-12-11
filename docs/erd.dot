@@ -9,5 +9,7 @@ rents [label="{rents|PK id\lFK listing_id\lFK student_id\ldue, amount\lpaid_at\l
 payments [label="{payments|PK id\lFK rent_id (UQ)\lexternal_id (UQ)\linvoice_id (UQ)\lcheckout_url, status\l}"];
 plans [label="{rent_plans|PK id\lFK listing_id\lFK student_id\lstart_due, end_due\lamount, active\l}"];
 photos [label="{listing_photos|PK id\lFK listing_id\llabel, mime\ldata, cover\l}"];
+attempts [label="{payment_attempts|PK id (BIGSERIAL)\lFK rent_id\lreference (UQ)\lstatus, amount\lcreated_at, recorded_at\l}"];
+rents -> attempts;
 users -> sessions; users -> listings [label="landlord"]; users -> inquiries [label="student"]; users -> rents [label="student"]; users -> plans [label="student"]; listings -> inquiries; listings -> rents; listings -> plans; listings -> photos; rents -> payments [arrowhead=teeodot];
 }

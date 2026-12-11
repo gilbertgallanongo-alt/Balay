@@ -46,6 +46,7 @@ app.use(helmet({
         "'self'",
         'data:',
         'blob:',
+        'https://tile.openstreetmap.org',
         'https://unpkg.com'
       ],
     }

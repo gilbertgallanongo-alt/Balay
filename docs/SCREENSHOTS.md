@@ -1,6 +1,6 @@
 # System screenshot evidence
 
-32 local screenshots captured using a browser script run by the user. Desktop width: 1440 px; mobile width: 390 px. Full-page heights vary. Thumbnail review is not a complete accessibility or responsive audit.
+The final release recaptured architecture and comparison at 1440 and 375 CSS pixels, plus the [simulated checkout](screenshots/payment-checkout-desktop.png) using an isolated local fixture. The other captures are historical browser evidence at 1440 and 390 CSS pixels.
 
 | Interface | Desktop | Mobile |
 |---|---|---|
