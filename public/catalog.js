@@ -5,6 +5,18 @@ const peso = value => new Intl.NumberFormat('en-PH', {
   style: 'currency', currency: 'PHP', maximumFractionDigits: 2,
 }).format(value);
 
+export const CATALOG_PAGE_SIZE = 9;
+
+export function paginate(rows, page = 1, pageSize = CATALOG_PAGE_SIZE) {
+ const pageCount = Math.max(1, Math.ceil(rows.length / pageSize));
+ const currentPage = Math.min(Math.max(1, page), pageCount);
+ return {
+   rows: rows.slice((currentPage - 1) * pageSize, currentPage * pageSize),
+   currentPage,
+   pageCount
+ };
+}
+
 function cards(rows) {
   return `<div class="grid">${rows.map(row => `
     <article class="card listing-card">
@@ -47,7 +59,37 @@ export async function renderCatalog({ main, api, isCurrent, browse }) {
   for(const [key,value] of Object.entries(savedFilters))if(form.elements[key])form.elements[key].value=value;
   const results = main.querySelector('#results');
   const count = main.querySelector('#resultCount');
+  let catalogRows = [];
+  let currentPage = 1;
   let requestVersion = 0;
+  function renderPage({ scroll = false } = {}) {
+    const page = paginate(catalogRows, currentPage);
+    currentPage = page.currentPage;
+    results.innerHTML = page.rows.length
+      ? `${cards(page.rows)}${pagination(page)}`
+      : '<div class="empty-state"><span aria-hidden="true">⌂</span><h3>No places found yet</h3><p>Try another location, a higher budget, or fewer filters.</p></div>';
+    results.querySelectorAll('[data-page]').forEach(button => {
+      button.onclick = () => {
+        currentPage = Number(button.dataset.page);
+        renderPage({ scroll: true });
+      };
+    });
+    if (scroll) {
+      results.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'start' });
+    }
+  }
+  function pagination({ currentPage, pageCount }) {
+    if (pageCount <= 1) return '';
+    const buttons = Array.from({ length: pageCount }, (_, index) => {
+      const page = index + 1;
+      return `<button type="button" data-page="${page}" ${page === currentPage ? 'aria-current="page"' : ''} aria-label="Page ${page}" ${page === currentPage ? 'disabled' : ''}>${page}</button>`;
+    }).join('');
+    return `<nav class="pagination" aria-label="Catalog pages">
+      <button type="button" data-page="${Math.max(1, currentPage - 1)}" aria-label="Previous page" ${currentPage === 1 ? 'disabled' : ''}>← Previous</button>
+      <div class="pagination-pages">${buttons}</div>
+      <button type="button" data-page="${Math.min(pageCount, currentPage + 1)}" aria-label="Next page" ${currentPage === pageCount ? 'disabled' : ''}>Next →</button>
+    </nav>`;
+  }
   async function load() {
     const request = ++requestVersion;
     results.setAttribute('aria-busy', 'true');
@@ -56,8 +98,10 @@ export async function renderCatalog({ main, api, isCurrent, browse }) {
     try {
       const rows = await api('/listings?' + params);
       if (!isCurrent() || request !== requestVersion) return;
+      catalogRows = rows;
+      currentPage = 1;
       count.textContent = `${rows.length} ${rows.length === 1 ? 'place' : 'places'} to explore`;
-      results.innerHTML = rows.length ? cards(rows) : '<div class="empty-state"><span aria-hidden="true">⌂</span><h3>No places found yet</h3><p>Try another location, a higher budget, or fewer filters.</p></div>';
+      renderPage();
     } catch {
       if (!isCurrent() || request !== requestVersion) return;
       count.textContent = 'Listings are currently unavailable';
