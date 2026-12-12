@@ -396,3 +396,47 @@ main .dash-columns > :is(.dash-overview,.dash-panel) { align-self: stretch; heig
   }
 }
  }
+/* Shared layout for payment, attempt and schedule records. */
+main[data-page="rents"] .rent-history {
+  width:100%; max-width:none; margin:22px 0 0; padding:0; container-type:inline-size;
+}
+.rent-history h2 {display:flex;align-items:center;gap:8px;margin:0 0 10px}
+.rent-history h2 span {padding:2px 8px;border-radius:20px;background:#e5ede7;color:#365644;font-size:12px}
+.rent-history .rent-record {
+  position:relative;display:grid;align-items:center;box-sizing:border-box;
+  grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1.4fr) 140px 80px;
+  column-gap:16px;width:100%;max-width:none;margin:0 0 10px;padding:16px 20px;
+  background:#fff;border:1px solid #d9e4db;border-radius:12px;
+  color:#1f352d;font-size:15px;line-height:1.4;box-shadow:0 2px 6px #244b3d06;
+}
+.rent-record > div {min-width:0;overflow-wrap:anywhere}
+.rent-record .record-property h3 {margin:0;font-size:16px;line-height:1.35;color:#19392e}
+.rent-record :is(.record-property,.record-amount,.record-date) > span {
+  display:block;font-size:13px;color:#52685c;line-height:1.5;
+}
+.rent-record strong {font-weight:600;font-variant-numeric:tabular-nums}
+.rent-record .record-status {text-align:center}
+.rent-record .dash-status {font-size:12px;line-height:1.4;padding:5px 10px;border-radius:20px}
+.rent-record .neutral {background:#eff1ee;color:#515d56}
+.rent-record details {grid-column:1/-1;min-width:0}
+.rent-record summary {
+  position:absolute;right:16px;top:16px;display:flex;align-items:center;justify-content:center;
+  min-height:42px;gap:9px;cursor:pointer;color:#225a43;font-size:14px;font-weight:600;padding:0 6px;
+}
+.rent-record summary::-webkit-details-marker {display:none}
+.rent-record summary::after {content:'';width:6px;height:6px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin-top:-3px}
+.rent-record details[open] summary::after {transform:rotate(225deg);margin-top:4px}
+.rent-record summary:hover {text-decoration:underline}
+.rent-record dl {display:grid;grid-template-columns:1fr 1fr 2fr;gap:14px;margin:16px 0 0;border-top:1px solid #e0e8e2;padding:14px 0 0}
+.rent-record dt {font-size:13px;color:#52685c}
+.rent-record dd {margin:3px 0 0;overflow-wrap:anywhere;font-size:14px}
+.rent-record dl div:nth-child(n+4) {grid-column:1/-1}
+.rent-record details :is(.button,button) {margin:14px 0 0}
+@container (max-width: 850px) {
+  .rent-history .rent-record {grid-template-columns:1fr 1fr;padding:14px;gap:0 12px}
+  .rent-record .record-property {grid-column:1/-1;padding-right:84px;margin-bottom:14px}
+  .rent-record .record-status {grid-column:1/-1;text-align:left;margin-top:12px}
+  .rent-record summary {top:12px;right:10px}
+  .rent-record dl {grid-template-columns:1fr 1fr}
+  .rent-record dl div:nth-child(3) {grid-column:1/-1}
+}

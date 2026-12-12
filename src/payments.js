@@ -40,7 +40,7 @@ export function createPayments({query=q,database=pool,enabled=()=>hostedDemo()||
  });
  router.get('/',role(),async(req,res)=>{
   const column=req.user.role==='student'?'r.student_id':'l.landlord_id';
-  res.json(await query(`SELECT p.id,p.rent_id,p.external_id,p.invoice_id,p.status,r.amount,r.paid_at,l.name FROM payments p JOIN rents r ON r.id=p.rent_id JOIN listings l ON l.id=r.listing_id WHERE ${column}=$1 ORDER BY p.id DESC`,[req.user.id]));
+  res.json(await query(`SELECT p.id,p.rent_id,p.external_id,p.invoice_id,p.status,r.amount,r.paid_at,r.paid_at::date AS recorded_day,l.name FROM payments p JOIN rents r ON r.id=p.rent_id JOIN listings l ON l.id=r.listing_id WHERE ${column}=$1 ORDER BY p.id DESC`,[req.user.id]));
  });
  router.get('/attempts',role(),async(req,res)=>{
   const column=req.user.role==='student'?'r.student_id':'l.landlord_id';
