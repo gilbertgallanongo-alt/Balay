@@ -5,7 +5,7 @@ import { rateLimit } from 'express-rate-limit';
 import { auth, identity } from './auth.js';
 import { inquiries } from './inquiries.js';
 import { rent } from './rent.js';
-import { payments } from './payments.js';
+import { payments, handleStripeWebhook } from './payments.js';
 import { generateRents } from './recurring.js';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
@@ -54,6 +54,7 @@ app.use(helmet({
 }));
 
 app.use('/api/listings', (req,res,next)=> req.method==='POST' && req.path==='/' ? express.json({limit:'7mb'})(req,res,next) : next());
+app.post('/api/payments/stripe/webhook',express.raw({type:'application/json',limit:'128kb'}),handleStripeWebhook);
 app.use(express.json({ limit: '32kb' }));
 
 app.use('/api/auth', rateLimit({

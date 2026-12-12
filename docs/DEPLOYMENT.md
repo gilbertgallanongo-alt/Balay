@@ -16,7 +16,9 @@ Open http://localhost:3000. The second migration imports the seed's simulated pa
 
 ## Render
 
-Keep the existing web service and URL. Verify the linked database, ownership, backup or export, target branch and auto-deploy settings before merging or syncing the blueprint. Set `DATABASE_URL` privately to the correct Render PostgreSQL connection, `PGSSLMODE=require`, `NODE_ENV=production` and `TRUST_PROXY=1`. Keep the simulator disabled on the public/shared service.
+Keep the existing web service and URL. Verify the linked database, ownership, backup or export, target branch and auto-deploy settings before merging or syncing the blueprint. Set `DATABASE_URL` privately to the correct Render PostgreSQL connection, `PGSSLMODE=require`, `NODE_ENV=production` and `TRUST_PROXY=1`. Keep both simulator flags off on the shared service. Configure PUBLIC_URL=https://balay-20g1.onrender.com and STRIPE_TEST_SECRET_KEY privately in Render. Only a sandbox secret is accepted. On this Render host the hosted demo checks the student email, property, amount, due date and rent ID against seeded fixtures. Bill 4 belongs to student1@example.com at Amber Student House. Bills 15 and 16 belong to student@example.com at Quiet Corner Rooms. Existing paid bills stay paid. No other records qualify. Do not change DATABASE_URL for this demo.
+
+For background settlement, add a Stripe sandbox checkout.session.completed endpoint at https://balay-20g1.onrender.com/api/payments/stripe/webhook and save its signing secret as STRIPE_TEST_WEBHOOK_SECRET. Otherwise the student must return to the checkout page for verification. A health check alone does not confirm Stripe configuration.
 
 The blueprint installs locked dependencies and runs migration in the build, starts with `npm start` and checks `/api/health`. Review the database plan before provisioning a new environment. Render free PostgreSQL has a 30-day expiry. Render also supports a separate pre-deploy migration command on paid web services. [Render deploys](https://render.com/docs/deploys), [Render free plan](https://render.com/docs/free)
 

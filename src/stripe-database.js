@@ -40,7 +40,7 @@ export function createPaymentLookup({ query }) {
   };
 }
 // Inject an isolated test database only. Never wired to the deployed pool.
-export function createSettlementAdapter({ database }) {
+export function createSettlementAdapter({ database, recordAttempt=false }) {
   return {
     async getConnection() {
       const c = await database.getConnection();
@@ -65,6 +65,10 @@ export function createSettlementAdapter({ database }) {
             [rentId]
           );
           if (result.affectedRows !== 1) throw new Error("Rent update conflict");
+          if (recordAttempt) await c.execute(
+            "INSERT INTO payment_attempts(rent_id,reference,status,amount,created_at) SELECT r.id,p.external_id,'SIMULATED',r.amount,CURRENT_TIMESTAMP FROM rents r JOIN payments p ON p.rent_id=r.id WHERE r.id=$1",
+            [rentId]
+          );
         },
 
         async lockPayment(rentId) {
