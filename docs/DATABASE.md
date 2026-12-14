@@ -1,9 +1,17 @@
 # PostgreSQL schema
 
-[`schema.sql`](../schema.sql) defines nine tables and eleven foreign keys. The editable Graphviz ERD is in [erd.dot](erd.dot).
+[`schema.sql`](../schema.sql) defines thirteen tables. The editable Graphviz ERD is in [erd.dot](erd.dot).
 
 ```mermaid
 erDiagram
+    LISTINGS ||--o{ LISTING_FAQS : configures
+    LISTINGS ||--o{ CONVERSATIONS : receives
+    USERS ||--o{ CONVERSATIONS : starts
+    INQUIRIES o|--o{ CONVERSATIONS : anchors
+    CONVERSATIONS ||--o{ MESSAGES : contains
+    USERS o|--o{ MESSAGES : sends
+    USERS ||--o{ MESSAGES : receives
+    CONVERSATIONS ||--o| ACCEPTANCE_MAIL : queues
     USERS ||--o{ SESSIONS : authenticates
     USERS ||--o{ LISTINGS : owns
     USERS ||--o{ INQUIRIES : sends
@@ -24,6 +32,10 @@ erDiagram
 | listings | Owner FK, positive price, nonnegative availability, archival flag |
 | listing_photos | Listing FK with cascading deletion, byte data, MIME, label and cover flag |
 | inquiries | Listing and student FKs, message, optional reply and creation date |
+| conversations | Unique listing and student, owner via listing, inquiry FK for rent, applied and accepted timestamps |
+| messages | Thread and user FKs, optional sender for automation, kind, body, send/read times, unique per-sender thread request key, unread and history indexes |
+| listing_faqs | Listing FK, question, answer, active flag. listings.auto_reply controls all automation |
+| acceptance_mail | Conversation FK as primary key, private JSON recipient and event snapshot, status, attempts, next try and SMTP acceptance time |
 | rents | Listing and student FKs, positive amount, unique listing/student/due date |
 | rent_plans | Listing and student FKs, unique listing/student/start date, ordered date range, positive amount |
 | payments | Unique rent FK and external reference, optional unique invoice reference, latest status |

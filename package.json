@@ -10,6 +10,7 @@
   "scripts": {
     "db:setup": "node scripts/setup-db.js",
     "seed": "node --env-file-if-exists=.env src/seed.js",
+    "postseed": "npm run db:migrate",
     "start": "node --env-file-if-exists=.env src/server.js",
     "dev": "node --watch --env-file-if-exists=.env src/server.js",
     "test": "node --test",
@@ -24,6 +25,7 @@
     "express": "^5.1.0",
     "express-rate-limit": "^7.5.0",
     "helmet": "^8.1.0",
+    "nodemailer": "^10.6.7",
     "pg": "^8.23.1",
     "stripe": "^23.3.0"
   },

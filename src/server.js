@@ -1,3 +1,4 @@
+import {processMail} from './mail.js';
 
 import express from 'express';
 import helmet from 'helmet';
@@ -124,6 +125,12 @@ if (
     console.log('========================================');
   });
 
+  async function notify() {
+    try { await processMail(); }
+    catch { console.error('Notification queue unavailable'); }
+    finally { setTimeout(notify, 5000).unref(); }
+  }
+  notify();
   let busy = false;
 
   async function tick() {

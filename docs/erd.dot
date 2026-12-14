@@ -3,13 +3,19 @@ graph [rankdir=LR,bgcolor="white",pad=.3,nodesep=.35,ranksep=1,label="BALAY | Po
 node [shape=record,style=filled,fillcolor="#f1f7f3",color="#28634c",fontname="Arial",fontsize=11]; edge [color="#52675c",fontname="Arial",fontsize=9,dir=both,arrowtail=teetee,arrowhead=crowodot];
 users [label="{users|PK id\lname\lemail (UQ)\lpassword\lrole\l}"];
 sessions [label="{sessions|PK token\lFK user_id\lexpires\l}"];
-listings [label="{listings|PK id\lFK landlord_id\lname, address\lprice, amenities\ldescription, available\llat, lon\lgoogle_maps_url\lgoogle_maps_embed\larchived\l}"];
-inquiries [label="{inquiries|PK id\lFK listing_id\lFK student_id\lmessage, reply\lcreated_at\l}"];
+listings [label="{listings|PK id\lFK landlord_id\lname, address\lprice, amenities\ldescription, available\llat, lon\lgoogle_maps_url\lgoogle_maps_embed\lauto_reply, archived\l}"];
+inquiries [label="{inquiries|PK id\lFK listing_id\lFK student_id\lmessage, reply\limported, created_at\l}"];
 rents [label="{rents|PK id\lFK listing_id\lFK student_id\ldue, amount\lpaid_at\l}"];
 payments [label="{payments|PK id\lFK rent_id (UQ)\lexternal_id (UQ)\linvoice_id (UQ)\lcheckout_url, status\l}"];
 plans [label="{rent_plans|PK id\lFK listing_id\lFK student_id\lstart_due, end_due\lamount, active\l}"];
 photos [label="{listing_photos|PK id\lFK listing_id\llabel, mime\ldata, cover\l}"];
 attempts [label="{payment_attempts|PK id (BIGSERIAL)\lFK rent_id\lreference (UQ)\lstatus, amount\lcreated_at, recorded_at\l}"];
+conversations [label="{conversations|PK id\lFK listing_id, student_id (UQ pair)\lFK inquiry_id\lapplied_at, accepted_at\l}"];
+messages [label="{messages|PK id\lFK conversation_id\lFK sender_id, recipient_id\lkind, body, request_key\lsent_at, read_at\l}"];
+listing_faqs [label="{listing_faqs|PK id\lFK listing_id\lquestion, answer, active\l}"];
+acceptance_mail [label="{acceptance_mail|PK FK conversation_id\lpayload, status, attempts\lnext_try, sent_at\l}"];
+listings -> listing_faqs; listings -> conversations; users -> conversations; inquiries -> conversations;
+conversations -> messages; users -> messages [label="sender / recipient"]; conversations -> acceptance_mail [arrowhead=teeodot];
 rents -> attempts;
 users -> sessions; users -> listings [label="landlord"]; users -> inquiries [label="student"]; users -> rents [label="student"]; users -> plans [label="student"]; listings -> inquiries; listings -> rents; listings -> plans; listings -> photos; rents -> payments [arrowhead=teeodot];
 }

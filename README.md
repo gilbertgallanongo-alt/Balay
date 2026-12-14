@@ -1,6 +1,8 @@
 # Balay — Boarding House Finder and Rent Tracker
 CS-10 · ELEC 3 · Node.js. Local URL: http://localhost:3000. Live URL: https://balay-20g1.onrender.com.
 
+See the [messages, FAQ and application guide](docs/COMMUNICATION.md) for user instructions, SMTP setup and testing.
+
 ## Problem, objectives and users
 Students need a single place to compare rent, amenities and availability; landlords need to manage their own listings, inquiries and rent. Guests browse; students inquire and track bills; landlords manage owned records.
 
@@ -76,6 +78,15 @@ Base /api. Bearer token for authenticated routes. Error shape `{ "error": "messa
 | PUT | /listings/:id/photos/:photo/cover | Cover | — | 200 ok | Owner |
 | PUT | /listings/:id/photos/:photo/label | Rename | label | 200 ok | Owner |
 | DELETE | /listings/:id/photos/:photo | Delete | — | 204 | Owner |
+| GET | /threads, /threads-unread | Inbox and unread total | - | 200 | Signed in |
+| POST | /threads | Open or reuse conversation | listing_id | 200 id | Student |
+| GET | /threads/:id | Up to 50 messages | before or after ID | 200 array | Participant |
+| POST | /threads/:id | Send | message, request_key | 201 inquiry id | Participant |
+| POST | /threads/:id/read | Mark received history read | through | 204 | Participant |
+| POST | /threads/:id/application | Apply or accept according to role | - | 204 | Participant |
+| POST | /threads/:id/retry | Retry failed email | - | 204 | Owner |
+| GET, PUT | /faqs/:listing | Read or configure | enabled or question, answer, active, optional id | 200 / 204 | Owner |
+| DELETE | /faqs/:listing/:id | Remove answer | - | 204 | Owner |
 | GET | /inquiries | Own inquiries | — | 200 array | Signed in |
 | POST | /inquiries | Send | listing_id,message | 201 id | Student |
 | PUT | /inquiries/:id | Reply | reply | 200 message | Owner |
