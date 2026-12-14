@@ -1,4 +1,17 @@
-const stamp=value=>value?new Date(value).toLocaleString('en-PH',{year:'numeric',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'';
+const stamp = value => {
+ if (!value) return '';
+ const date = new Date(value);
+ if (Number.isNaN(date.getTime())) return '';
+ return date.toLocaleString('en-PH', {
+  timeZone: 'Asia/Manila',
+  year: 'numeric',
+  month: 'short',
+  day: 'numeric',
+  hour: 'numeric',
+  minute: '2-digit',
+  hour12: true
+ });
+};
 const feedback=e=>e instanceof TypeError||e.name==='TimeoutError'?'Connection interrupted. Please try again.':e.message;
 
 export function renderInquiries({main,id,user,api,esc,go}){
@@ -21,7 +34,7 @@ export function renderInquiries({main,id,user,api,esc,go}){
  let rows=[],current,first,last,loading=false,again=false,request,timer,previous='';
  function show(){
   const matches=rows.filter(r=>(r.participant+' '+r.name).toLowerCase().includes(search.value.trim().toLowerCase()));
-  list.innerHTML=matches.map(r=>`<a href="#inquiries/${r.id}" ${r.id===Number(id)?'aria-current="page"':''}>
+  list.innerHTML=matches.map(r=>`<a href="#inquiries/${r.id}" ${Number(r.id)===Number(id)?'aria-current="page"':''}>
    <span class="avatar">${esc(Array.from(r.participant)[0])}</span>
    <span><strong>${esc(r.participant)}</strong><small>${esc(r.name)}</small>
    <small>${r.kind==='automated'?'Auto · ':''}${esc(r.preview||'Start a conversation')}</small>
@@ -31,10 +44,10 @@ export function renderInquiries({main,id,user,api,esc,go}){
  search.oninput=show;
  function details(c){
   find('.details').innerHTML=`<div><strong>${esc(c.participant)}</strong> · ${owner||c.archived?esc(c.name):`<a href="#listing/${c.listing_id}">${esc(c.name)}</a>`}</div>
-  <div class="actions">${c.accepted_at?`Accepted · ${stamp(c.accepted_at)} ${owner?' · Email '+c.mail:''}`:c.applied_at?'Application pending':''}
+  <div class="actions">${c.accepted_at?`Accepted · ${stamp(c.accepted_at)} ${owner?' · Email: '+esc(({queued:'Queued',sending:'Sending',sent:'Accepted by email provider',failed:'Failed',uncertain:'Delivery unconfirmed'})[c.mail]||'Not recorded'):''}`:c.applied_at?'Application pending':''}
   ${c.mail==='failed'?'<button data-action="retry">Retry email</button>':''}
-  ${!c.archived&&c.inquiry_id&&!c.accepted_at&&(owner?c.applied_at:!c.applied_at)?`<button data-action="application">${owner?'Accept tenant':'Apply for a room'}</button>`:''}
-  ${owner&&c.inquiry_id&&!c.archived?'<button class="secondary" data-rent>Assign rent</button>':''}</div>`;
+  ${!c.archived&&c.inquiry_id&&!c.accepted_at&&(owner?c.applied_at:!c.applied_at)?`<button data-action="application">${owner?'Accept application':'Apply for a room'}</button>`:''}
+  ${owner&&c.inquiry_id&&c.accepted_at&&!c.archived?'<button class="secondary" data-rent>Assign rent</button>':''}</div>`;
   const action=find('[data-action]');
   if(action)action.onclick=async()=>{
    if(action.dataset.action==='application'&&!confirm(owner?'Accept this tenant, reserve one room and queue an email?':'Submit a rental application to this landlord?'))return;
@@ -45,7 +58,7 @@ export function renderInquiries({main,id,user,api,esc,go}){
   if(find('[data-rent]'))find('[data-rent]').onclick=()=>rentDialog(find('dialog'),c,api,go,esc);
  }
  function bubble(m){
-  return `<div class="bubble ${m.sender_id===user.id?'mine':''}"><small>${m.kind==='automated'?'Automated reply':m.kind==='application'?'Application':m.sender_id===user.id?'You':esc(current.participant)} · ${stamp(m.sent_at)||'Time unavailable'}</small>${esc(m.body)}</div>`;
+  return `<div class="bubble ${m.sender_id!=null&&Number(m.sender_id)===Number(user.id)?'mine':''}"><small>${m.kind==='automated'?'Automated reply':m.kind==='application'?'Application':m.sender_id!=null&&Number(m.sender_id)===Number(user.id)?'You':esc(current.participant)} · ${stamp(m.sent_at)||'Original time not recorded'}</small>${esc(m.body)}</div>`;
  }
  function welcome(){
   history.innerHTML='<p>Send a message to start your conversation.</p>';
@@ -71,20 +84,21 @@ export function renderInquiries({main,id,user,api,esc,go}){
    if(snapshot!==previous){show();previous=snapshot;}
    find('.connection').textContent='';
    if(!id)return;
-   const c=rows.find(r=>r.id===Number(id));
-   if(!c){history.textContent='Conversation unavailable.';return;}
+   const c=rows.find(r=>Number(r.id)===Number(id));
+   if(!c){current=null;history.textContent='Conversation unavailable.';form.querySelector('button').disabled=true;return;}
    const changed=JSON.stringify(current)!==JSON.stringify(c);
    current=c;
    if(changed){details(c);if(!last)welcome();}
-   if(c.latest&&last!==c.latest){
+   if(c.latest&&Number(last)!==Number(c.latest)){
     const batch=await api('/threads/'+c.id+(last?'?after='+last:''));
     if(!root.isConnected)return;
+    if(!batch.length)return;
     const bottom=!last||scroll.scrollHeight-scroll.scrollTop-scroll.clientHeight<70;
     if(!last){history.innerHTML='';first=batch[0].id;older.hidden=batch.length<50;}
     history.insertAdjacentHTML('beforeend',batch.map(bubble).join(''));
     last=batch.at(-1).id;
     if(bottom)scroll.scrollTop=scroll.scrollHeight;
-    if(last<c.latest)again=true;
+    if(Number(last)<Number(c.latest))again=true;
    }
    if(!input.disabled)form.querySelector('button').disabled=false;
    if(c.unread&&last&&!document.hidden&&scroll.scrollHeight-scroll.scrollTop-scroll.clientHeight<70){
