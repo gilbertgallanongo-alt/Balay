@@ -47,6 +47,9 @@ inquiries.get('/threads-unread',role(),async(req,res)=>{
 });
 inquiries.get('/threads',async(req,res)=>{
  res.json(await q(`SELECT c.*,l.name,l.archived,l.auto_reply,
+ CASE WHEN c.student_id=$1 AND c.id=$2 AND l.auto_reply AND NOT l.archived THEN
+ ARRAY(SELECT question FROM listing_faqs WHERE listing_id=c.listing_id AND active ORDER BY id)
+ END AS questions,
  CASE WHEN c.student_id=$1 THEN h.name ELSE s.name END AS participant,
  CASE WHEN l.landlord_id=$1 THEN a.status END AS mail,
  last.id AS latest,left(last.body,90) AS preview,last.sent_at,last.kind,
@@ -54,7 +57,7 @@ inquiries.get('/threads',async(req,res)=>{
  ${join} LEFT JOIN acceptance_mail a ON a.conversation_id=c.id
  LEFT JOIN LATERAL (SELECT * FROM messages WHERE conversation_id=c.id ORDER BY id DESC LIMIT 1) last ON true
  WHERE c.student_id=$1 OR (l.landlord_id=$1 AND last.id IS NOT NULL)
- ORDER BY last.id DESC NULLS LAST,c.id DESC`,[req.user.id]));
+ ORDER BY last.id DESC NULLS LAST,c.id DESC`,[req.user.id,req.query.open?integer(req.query.open):null]));
 });
 inquiries.get('/threads/:id',async(req,res)=>{
  const c=await thread(q,req.params.id,req.user);
@@ -77,11 +80,17 @@ export function answer(c,body,faqs){
  const custom=faqs.find(f=>normalize(f.question)===question);
  if(custom)return custom.active?custom.answer:null;
  if(/\b(deposit|advance|charges?|included|electricity|water|utilities|pets?|curfew|rules|capacity|visiting|requirements|move in|contact)\b/.test(question))return null;
- if(/\b(rent|price|monthly rate|how much per month)\b/.test(question))return 'Listed monthly rent: PHP '+c.price+'.';
-
- if(/\b(address|location|located|where is the boarding house)\b/.test(question))return 'Address: '+c.address;
- if(/\b(amenities|internet|wi fi|wifi)\b/.test(question))return c.amenities.trim()?'Listed amenities: '+c.amenities:null;
- if(/\b(available|availability|vacancies|vacancy)\b/.test(question))return 'Rooms currently listed as available: '+c.available+'.';
+ if(/\b(rent|price|monthly rate|how much per month|magkano ang upa|magkano ang renta)\b/.test(question)){
+  const amount=Number(c.price).toLocaleString('en-PH',{maximumFractionDigits:2});
+  return `The monthly rent at ${c.name} is ₱${amount}. For deposits or extra fees, ask the landlord.`;
+ }
+ if(/\b(address|location|located|where is the boarding house|saan banda|saan po ito)\b/.test(question))return `${c.name} is located at ${c.address}.`;
+ if(/\b(amenities|internet|wi fi|wifi)\b/.test(question))return c.amenities.trim()?`The landlord lists these amenities at ${c.name}: ${c.amenities.trim()}. Ask the landlord which ones are included in the rent.`:null;
+ if(/\b(available|availability|vacancies|vacancy|bakante)\b/.test(question)){
+  const count=Number(c.available);
+  if(!count)return `No rooms are listed as available at ${c.name} right now. You can ask the landlord when a room might open up.`;
+  return `The listing shows ${count} ${count===1?'room':'rooms'} available at ${c.name}. Please confirm your move-in date with the landlord.`;
+ }
  return null;
 }
 async function send(query,req,id){
@@ -103,13 +112,14 @@ async function send(query,req,id){
    c.inquiry_id=i.id;
    await query('UPDATE conversations SET inquiry_id=$1 WHERE id=$2',[i.id,id]);
   }
-  if(c.auto_reply&&!c.archived){
+  if(c.auto_reply&&!c.archived&&req.body.direct!==true){
    const faqs=await query('SELECT * FROM listing_faqs WHERE listing_id=$1 ORDER BY id',[c.listing_id]);
-   const reply=answer(c,body,faqs)||'Thank you for your inquiry. The landlord will respond as soon as possible.';
+   const matched=answer(c,body,faqs);
+   const reply=matched||'Thank you for asking. I don’t have that information. Your question is in the landlord’s inbox, so you don’t need to send it again.';
    await query(`INSERT INTO messages(conversation_id,recipient_id,body,kind)
-    SELECT $1,$2,$3::text,'automated' WHERE NOT EXISTS
+    SELECT $1,$2,$3::text,'automated' WHERE $4::boolean OR NOT EXISTS
     (SELECT 1 FROM messages WHERE conversation_id=$1 AND kind='automated' AND body=$3
-    AND sent_at>now()-interval '24 hours')`,[id,c.student_id,reply]);
+    AND sent_at>now()-interval '24 hours')`,[id,c.student_id,reply,!!matched&&req.body.quick===true]);
   }
  }else if(c.inquiry_id){
   await query('UPDATE inquiries SET reply=$1 WHERE id=$2',[body,req.params.legacy??c.inquiry_id]);

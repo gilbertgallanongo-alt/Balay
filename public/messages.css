@@ -24,6 +24,19 @@
 .chat .bubble.mine{background:#245541;color:white;align-self:flex-end;border-radius:14px 14px 3px 14px}
 .chat .bubble small{display:block;color:inherit;font-size:12px;margin-bottom:4px}
 .chat .compose{margin-top:auto;background:white;border-top:1px solid var(--border)}
+.chat-help{margin-bottom:8px}
+.chat .chat-modes{display:flex;gap:4px;padding:3px;border-radius:10px;background:#eff4f0}
+.chat .chat-modes button{flex:1;min-width:0;padding:5px 3px;min-height:34px;background:transparent;color:#345b46;border:0;font-size:13px;line-height:1.2}
+.chat .chat-modes button[aria-pressed=true]{background:#245541;color:white;border-radius:8px}
+.chat .quick-list{display:flex;flex-wrap:wrap;gap:6px;max-height:88px;overflow:auto;padding:6px 2px 2px}
+.chat .quick-list button{flex:none;max-width:100%;width:auto;min-height:36px;padding:6px 11px;border-radius:18px;font-size:13px;white-space:normal;overflow-wrap:anywhere;border:1px solid #bad3c3}
+.chat .direct-note{display:block;margin-top:6px;color:#456351}
+@media(max-height:580px){
+ .chat .quick-list{flex-wrap:nowrap;max-height:50px}
+ .chat .direct-note{display:none}
+ .chat .conversation{overflow-y:auto}
+ .chat .scroll{min-height:84px}
+}
 .chat .compose form{display:flex;align-items:center;padding:0;margin:0;gap:10px;border:0;box-shadow:none;max-width:none}
 .chat .compose textarea{flex:1;margin:0;min-width:0;min-height:44px;max-height:20dvh;font-size:16px;resize:vertical}
 .chat [role=alert],.faq [role=alert],.chat .connection{color:#942c22}

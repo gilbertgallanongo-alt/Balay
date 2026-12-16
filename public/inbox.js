@@ -24,7 +24,13 @@ export function renderInquiries({main,id,user,api,esc,go}){
  <div class="context"><a href="#inquiries">← Messages</a><div class="details"></div></div>
  <div class="scroll"><button class="secondary older" hidden>Earlier messages</button>
  <div class="history" role="log">Loading…</div></div>
- <div class="compose"><div role="alert"></div><form>
+ <div class="compose"><div class="chat-help" hidden>
+ <div class="chat-modes" role="group" aria-label="Message options">
+ <button type="button" data-mode="faq">Quick questions</button>
+ <button type="button" data-mode="direct">Chat with landlord</button></div>
+ <div class="quick-list" aria-label="Frequently asked questions"></div>
+ <small class="direct-note" hidden>Only the landlord can reply. You’ll see their answer here.</small>
+ </div><div role="alert"></div><form>
  <textarea rows="1" aria-label="Message" placeholder="Write a message" maxlength="2000" required></textarea><button disabled>Send</button></form></div>`:'<p class="placeholder">Choose a conversation to read and reply.</p>'}</section>
  <div class="connection" role="status"></div><dialog class="inbox-dialog"></dialog></div>`;
  const root=main.firstElementChild;
@@ -60,15 +66,44 @@ export function renderInquiries({main,id,user,api,esc,go}){
  function bubble(m){
   return `<div class="bubble ${m.sender_id!=null&&Number(m.sender_id)===Number(user.id)?'mine':''}"><small>${m.kind==='automated'?'Automated reply':m.kind==='application'?'Application':m.sender_id!=null&&Number(m.sender_id)===Number(user.id)?'You':esc(current.participant)} · ${stamp(m.sent_at)||'Original time not recorded'}</small>${esc(m.body)}</div>`;
  }
- function welcome(){
-  history.innerHTML='<p>Send a message to start your conversation.</p>';
-  if(!current.auto_reply||current.archived||owner)return;
-  for(const question of ['Is there an available room?','How much is the monthly rent?','Where is the boarding house located?']){
+ const modeKey='balay-direct-'+user.id+'-'+id;
+ let direct=!owner&&sessionStorage.getItem(modeKey)==='yes',lastOptions='';
+ function updateHelp(){
+  const help=find('.chat-help');
+  help.hidden=owner||!current?.auto_reply||current.archived;
+  if(help.hidden)return;
+  const options=find('.quick-list');
+  options.hidden=direct;
+  find('.direct-note').hidden=!direct;
+  input.placeholder=direct?'Write to the landlord':'Ask a question';
+  for(const button of help.querySelectorAll('[data-mode]')){
+   button.setAttribute('aria-pressed',String((button.dataset.mode==='direct')===direct));
+   button.onclick=()=>{
+    direct=button.dataset.mode==='direct';
+    sessionStorage.setItem(modeKey,direct?'yes':'no');
+    updateHelp();
+    if(direct)input.focus();
+   };
+  }
+  const signature=JSON.stringify(current.questions||[]);
+  if(signature===lastOptions)return;
+  lastOptions=signature;
+  options.replaceChildren();
+  const questions=new Map([
+   ['Is there an available room?','Room availability'],
+   ['How much is the monthly rent?','Monthly rent'],
+   ['Where is the boarding house located?','Location'],
+   ['What amenities are available?','Amenities']
+  ]);
+  for(const question of current.questions||[])if(!questions.has(question))questions.set(question,question);
+  for(const [question,label] of questions){
    const button=document.createElement('button');
+   button.type='button';
    button.className='secondary';
-   button.textContent=question;
-   button.onclick=()=>{if(!input.disabled){input.value=question;form.requestSubmit();}};
-   history.append(button);
+   button.textContent=label;
+   button.title=question;
+   button.onclick=()=>send(question,true);
+   options.append(button);
   }
  }
  async function refresh(){
@@ -78,7 +113,7 @@ export function renderInquiries({main,id,user,api,esc,go}){
   loading=true;
   try{
    if(document.hidden)return;
-   rows=await api('/threads');
+   rows=await api('/threads'+(id&&!owner?'?open='+encodeURIComponent(id):''));
    if(!root.isConnected)return;
    const snapshot=JSON.stringify(rows);
    if(snapshot!==previous){show();previous=snapshot;}
@@ -88,7 +123,11 @@ export function renderInquiries({main,id,user,api,esc,go}){
    if(!c){current=null;history.textContent='Conversation unavailable.';form.querySelector('button').disabled=true;return;}
    const changed=JSON.stringify(current)!==JSON.stringify(c);
    current=c;
-   if(changed){details(c);if(!last)welcome();}
+   if(changed){
+    details(c);
+    updateHelp();
+    if(!last)history.innerHTML='<p>Send a message to start your conversation.</p>';
+   }
    if(c.latest&&Number(last)!==Number(c.latest)){
     const batch=await api('/threads/'+c.id+(last?'?after='+last:''));
     if(!root.isConnected)return;
@@ -120,19 +159,27 @@ export function renderInquiries({main,id,user,api,esc,go}){
    }catch(e){error.textContent=feedback(e);}
    finally{older.disabled=false;}
   };
-  form.onsubmit=async e=>{
-   e.preventDefault();
+  form.onsubmit=e=>{e.preventDefault();send(input.value,false);};
+ }
+ async function send(message,quick){
    if(!current||input.disabled)return;
-   if(!input.value.trim()){error.textContent='Enter a message.';return;}
-   if(request?.message!==input.value)request={message:input.value,request_key:crypto.randomUUID()};
+   if(!message.trim()){error.textContent='Enter a message.';return;}
+   if(request?.message!==message||request.direct!==direct||request.quick!==quick)
+    request={message,quick,direct,request_key:crypto.randomUUID()};
+   const buttons=root.querySelectorAll('.chat-help button');
+   buttons.forEach(b=>b.disabled=true);
    input.disabled=form.querySelector('button').disabled=true;
    error.textContent='';
    try{
     await api('/threads/'+current.id,'POST',request);
-    input.value='';request=null;scroll.scrollTop=scroll.scrollHeight;refresh();
-   }catch(e){error.textContent=feedback(e)+' Your draft is saved here.';}
-   finally{input.disabled=form.querySelector('button').disabled=false;input.focus();}
-  };
+    if(!quick)input.value='';
+    request=null;scroll.scrollTop=scroll.scrollHeight;refresh();
+   }catch(e){error.textContent=feedback(e)+(quick?' Tap the question to retry.':' Your draft is saved here.');}
+   finally{
+    buttons.forEach(b=>b.disabled=false);
+    input.disabled=form.querySelector('button').disabled=false;
+    if(!quick)input.focus();
+   }
  }
  refresh();
 }

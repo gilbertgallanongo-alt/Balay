@@ -85,9 +85,20 @@ test('private chat, FAQ, applications, rent and captured acceptance email',{skip
   pages.push(page);
  }
  const [tenant,owner]=pages;
- await tenant.locator('textarea').fill('How much is the monthly rent?');
+ const draft=tenant.locator('textarea');
+ await draft.fill('Where is the boarding house located?');
+ await tenant.getByRole('button',{name:'Monthly rent'}).click();
+ await owner.locator('.history').getByText(/₱3,500/).waitFor();
+ await tenant.getByRole('button',{name:'Room availability'}).click();
+ await tenant.locator('.history').getByText(/2 rooms available/).waitFor();
+ await tenant.getByRole('button',{name:'Chat with landlord'}).click();
+ assert.equal(await draft.inputValue(),'Where is the boarding house located?');
  await tenant.getByText('Send',{exact:true}).click();
- await owner.locator('.history').getByText(/3500/).waitFor();
+ await owner.locator('.history').getByText(/Where is the boarding house located/).waitFor();
+ assert.equal((await api(0,path)).at(-1).kind,'manual');
+ await tenant.getByRole('button',{name:'Quick questions'}).click();
+ await tenant.getByRole('button',{name:'Monthly rent'}).click();
+ await tenant.locator('.history').getByText(/₱3,500/).nth(1).waitFor();
  await tenant.context().setOffline(true);
  await owner.locator('textarea').fill('<b>Manual reply</b>'+'x'.repeat(500));
  await owner.getByText('Send',{exact:true}).click();
@@ -100,7 +111,7 @@ test('private chat, FAQ, applications, rent and captured acceptance email',{skip
  await tenant.locator('.history').getByText(/Manual reply/).waitFor();
  tenant.on('dialog',d=>d.accept());
  await tenant.getByText('Apply for a room').click();
- await owner.getByText('Accept tenant').waitFor();
+ await owner.getByText('Accept application').waitFor();
  assert.equal((await q('SELECT * FROM acceptance_mail')).length,0);
  await api(3,path+'/application','POST',{},404);
  await Promise.all([1,2].map(()=>api(1,path+'/application','POST',{},204)));
@@ -148,7 +159,7 @@ test('private chat, FAQ, applications, rent and captured acceptance email',{skip
  await tenant.reload();
  await tenant.getByText('Earlier messages').click();
  await tenant.locator('.history').getByText('Are pets allowed?',{exact:false}).first().waitFor();
- assert.equal(await tenant.locator('.bubble').count(),66);
+ assert.equal(await tenant.locator('.bubble').count(),71);
  await tenant.locator('.context > a').click();
  await tenant.getByPlaceholder('Search conversations').fill('Garden');
  await tenant.locator('.results a').first().waitFor();

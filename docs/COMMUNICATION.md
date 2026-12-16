@@ -2,15 +2,15 @@
 
 ## Student
 
-Sign in, open a property and select **Message landlord**. Opening the property again returns to the same thread. Send a question or choose a suggestion to send it immediately. The landlord sees the thread after your first message. **Messages** shows unread counts and lets you search by person or property. On mobile use the Messages link above the conversation to go back. Use **Earlier messages** for older history.
+Sign in, open a property and select **Message landlord**. Opening the property again returns to the same thread. Choose **Quick questions** to send any listed question immediately without clearing your draft. The choices stay available after each reply. Choose **Chat with landlord** to turn off automated replies for your messages in this tab until you switch back. The landlord sees the thread after your first message. **Messages** shows unread counts and lets you search by person or property. On mobile use the Messages link above the conversation to go back. Use **Earlier messages** for older history.
 
 After sending a message, choose **Apply for a room** and confirm. Check the thread for the pending or accepted status. Confirm costs and move-in arrangements with the owner. Acceptance reserves one room. Billing is separate.
 
 ## Landlord
 
-Go to **My listings → FAQs**. The master switch controls both built-in and custom replies. The listing supplies the posted rent, room count, address and amenities. Enter specific questions and verified answers for capacity, deposits, advance payments, utilities, electricity, water, internet, rules, visiting hours, curfew, pets, documents, move-in or public contact details. Custom questions match ignoring case and punctuation. Inactive matches suppress the configured answer. Unrecognized messages get a handoff response. Identical automated replies are suppressed for 24 hours per thread. Archived listings retain history without new automated answers.
+Go to **My listings → FAQs**. The master switch controls both built-in and custom replies. The listing supplies the posted rent, room count, address and amenities. Enter specific questions and verified answers for capacity, deposits, advance payments, utilities, electricity, water, internet, rules, visiting hours, curfew, pets, documents, move-in or public contact details. Custom questions match ignoring case and punctuation. Inactive matches suppress the configured answer. Unrecognized messages get a handoff response. For typed messages, repeated answers are suppressed for 24 hours per thread. Selecting a quick question again requests a fresh answer. Archived listings retain history without new automated answers.
 
-Open **Messages** to reply. For a pending application, **Accept tenant** reserves one available room and queues an email. There is one application per student and listing. Use **Assign rent** after agreeing on terms. An optional schedule end creates a recurring plan. Neither rent assignment nor reading a message accepts a tenant.
+Open **Messages** to reply. For a pending application, **Accept application** reserves one available room and queues an email. There is one application per student and listing. Use **Assign rent** after agreeing on terms. An optional schedule end creates a recurring plan. Neither rent assignment nor reading a message accepts a tenant.
 
 ## Operations
 
